@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sản phẩm yêu thích — SportStore</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+    <%- include('./partials/header') %>
+    <main class="page-shell content-page">
+        <span class="eyebrow">Bộ sưu tập của bạn</span><h1 class="page-title">Sản phẩm yêu thích</h1><p class="page-intro">Những món đồ bạn đã lưu để xem lại sau.</p>
+        <section class="product-grid" id="wishlistItems"></section>
+        <section class="empty-state" id="wishlistEmpty"><strong>Chưa có sản phẩm yêu thích</strong><span>Lưu sản phẩm bạn quan tâm khi xem cửa hàng.</span><br><a class="button" href="/products">Khám phá sản phẩm</a></section>
+    </main>
+    <%- include('./partials/footer') %><script src="/js/main.js"></script><script src="/js/store-data.js"></script><script src="/js/api-client.js"></script><script src="/js/storefront.js"></script><script src="/js/wishlist.js"></script>
+</body>
+</html>
+

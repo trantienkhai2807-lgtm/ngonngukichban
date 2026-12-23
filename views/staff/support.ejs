@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hỗ trợ khách hàng — SportStore</title><link rel="stylesheet" href="/css/admin.css"></head>
+<body><div class="dashboard-layout"><%- include('../customer/partials/admin-sidebar', { role: 'staff', active: 'support' }) %><main class="content">
+    <div class="page-heading"><div><h1>Tiếp nhận hỗ trợ</h1><p>Ghi nhận phản hồi và trả lời khách hàng.</p></div></div>
+    <section class="support-layout"><aside class="panel support-inbox"><div class="panel-heading"><div><h2>Yêu cầu hỗ trợ</h2><p id="supportTicketCount">0 cuộc trò chuyện</p></div></div><div id="supportTicketList"></div></aside><section class="panel support-panel"><div class="panel-heading"><div><h2 id="supportCustomer">Chọn hội thoại</h2><p id="supportTicketStatus">Yêu cầu sẽ hiển thị tại đây.</p></div><button class="secondary" id="resolveSupport" type="button" disabled>Đánh dấu hoàn tất</button></div><div class="support-messages" id="supportMessages"><p class="support-empty">Chọn yêu cầu ở danh sách để bắt đầu hỗ trợ.</p></div><form class="support-compose" id="supportForm"><input id="supportReply" placeholder="Nhập nội dung phản hồi..." aria-label="Nội dung phản hồi" required disabled><button class="btn-primary" type="submit" disabled>Gửi phản hồi</button></form></section></section>
+</main></div><script src="/js/api-client.js"></script><script src="/js/staff-support.js"></script></body></html>
+

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Thêm sản phẩm — SportStore</title><link rel="stylesheet" href="/css/admin.css"></head>
+<body><div class="dashboard-layout"><%- include('../customer/partials/admin-sidebar', { role: 'staff', active: 'products' }) %><main class="content">
+    <div class="page-heading"><div><h1>Thêm sản phẩm</h1><p>Tạo mặt hàng mới và cập nhật tồn kho trong danh mục cửa hàng.</p></div></div>
+    <section class="panel"><form class="admin-form" id="staffProductForm">
+        <label>Tên sản phẩm<input name="name" required maxlength="180"></label><label>Danh mục<input name="category" required placeholder="Giày thể thao"></label><label>Thương hiệu<input name="brand" required></label><label>Môn thể thao<input name="sport" required></label>
+        <label>Giá bán (đ)<input name="price" type="number" min="1" required></label><label>Giá khuyến mãi (0 nếu không)<input name="salePrice" type="number" min="0" value="0"></label><label>Tồn kho<input name="stock" type="number" min="0" step="1" required></label><label>Kích cỡ, cách nhau bằng dấu phẩy<input name="sizes" placeholder="39, 40, 41"></label><label>Màu sắc, cách nhau bằng dấu phẩy<input name="colors" placeholder="Đen, Trắng, Xanh navy"></label>
+        <label class="wide-field">Ảnh sản phẩm<input name="image" placeholder="/images/product.jpg"></label><label class="wide-field">Mô tả<textarea name="description" rows="3"></textarea></label><label class="wide-field">Thông số kỹ thuật<textarea name="specs" rows="2"></textarea></label>
+        <p class="form-hint wide-field" id="staffProductMessage" role="status"></p><button class="btn-primary" type="submit">Lưu sản phẩm</button>
+    </form></section>
+</main></div><script src="/js/api-client.js"></script><script src="/js/staff-products.js"></script></body></html>

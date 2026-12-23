@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Báo cáo — SportStore Admin</title><link rel="stylesheet" href="/css/admin.css"></head>
+<body><div class="dashboard-layout"><%- include('../customer/partials/admin-sidebar', { role: 'admin', active: 'reports' }) %>
+    <main class="content">
+        <div class="page-heading"><div><h1>Báo cáo &amp; thống kê</h1><p>Tổng hợp doanh thu, hiệu quả giỏ hàng và hành vi mua sắm từ dữ liệu máy chủ.</p></div><div class="report-actions"><select id="reportPeriod" aria-label="Khoảng thời gian"><option value="7">7 ngày gần nhất</option><option value="30">30 ngày gần nhất</option><option value="90">90 ngày gần nhất</option><option value="all">Toàn thời gian</option></select><button class="btn-primary" id="exportReport">Xuất CSV</button></div></div>
+        <section class="commerce-insights" aria-labelledby="commerceInsightsTitle">
+            <div class="panel-heading"><div><h2 id="commerceInsightsTitle">Phân tích giỏ hàng &amp; khách hàng</h2><p id="commerceAnalyticsPeriod">Đang tải dữ liệu tổng hợp…</p></div></div>
+            <p class="report-data-status" id="commerceAnalyticsStatus" role="status" aria-live="polite"></p>
+            <section class="kpi-cards commerce-kpis">
+                <article class="card"><div class="card-top"><span>Tỷ lệ chuyển đổi giỏ hàng</span><span class="card-icon">↗</span></div><p id="commerceConversion">—</p><small id="commerceFunnelBase">Chưa có dữ liệu phiên</small></article>
+                <article class="card"><div class="card-top"><span>Tỷ lệ bỏ giỏ</span><span class="card-icon">⌁</span></div><p id="commerceAbandonment">—</p><small>Phiên có thêm hàng nhưng chưa đặt đơn</small></article>
+                <article class="card"><div class="card-top"><span>Giá trị đơn trung bình</span><span class="card-icon">₫</span></div><p id="commerceAov">0đ</p><small id="commerceOrderCount">0 đơn hàng không bị hủy</small></article>
+                <article class="card"><div class="card-top"><span>Khách mua lại</span><span class="card-icon">↻</span></div><p id="commerceRepeatRate">0%</p><small id="commerceRepeatCount">0 khách có đơn hàng</small></article>
+                <article class="card"><div class="card-top"><span>Tài khoản khách hàng</span><span class="card-icon">♙</span></div><p id="commerceCustomers">0</p><small>Địa chỉ và thông tin cá nhân không hiển thị tại đây</small></article>
+                <article class="card"><div class="card-top"><span>Giỏ hàng đã lưu</span><span class="card-icon">▤</span></div><p id="commerceSavedCarts">0</p><small>Giỏ hàng thuộc tài khoản khách hàng</small></article>
+            </section>
+            <section class="panel commerce-top-products"><div class="panel-heading"><div><h2>Sản phẩm được quan tâm</h2><p>Lượt thêm vào giỏ và số lượng đã bán trong khoảng thời gian chọn.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Sản phẩm</th><th>Lượt thêm vào giỏ</th><th>Số lượng đã bán</th></tr></thead><tbody id="commerceTopProducts"></tbody></table></div><p class="report-empty" id="commerceProductsEmpty" hidden>Chưa có dữ liệu sản phẩm trong khoảng thời gian này.</p></section>
+            <p class="analytics-privacy-note">Báo cáo chỉ hiển thị số liệu tổng hợp. Mã phiên được băm trước khi lưu và không chứa tên, email, số điện thoại hay địa chỉ.</p>
+        </section>
+        <section class="kpi-cards"><article class="card"><div class="card-top"><span>Doanh thu</span><span class="card-icon">₫</span></div><p id="reportRevenue">0đ</p><small>Đơn hàng chưa bị hủy</small></article><article class="card"><div class="card-top"><span>Số lượng đã bán</span><span class="card-icon">✓</span></div><p id="reportUnits">0</p><small id="reportOrderCount">0 đơn hàng</small></article><article class="card"><div class="card-top"><span>Khuyến mãi được dùng</span><span class="card-icon">％</span></div><p id="reportPromoCount">0</p><small>Tổng lượt áp dụng</small></article></section>
+        <section class="panel"><div class="panel-heading"><div><h2>Xu hướng doanh thu</h2><p>Thống kê theo dữ liệu đơn hàng đã tạo.</p></div></div><canvas id="revenueChart" height="100" aria-label="Biểu đồ doanh thu"></canvas></section>
+        <section class="panel"><div class="panel-heading"><div><h2>Hiệu quả theo danh mục</h2><p>Số lượng bán và doanh thu theo danh mục sản phẩm.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Danh mục</th><th>Số lượng đã bán</th><th>Doanh thu</th><th>Tỷ trọng</th></tr></thead><tbody id="reportCategoryRows"></tbody></table></div></section>
+    </main></div><script src="/js/store-data.js"></script><script src="/js/api-client.js"></script><script src="/js/admin-dashboard.js"></script></body></html>

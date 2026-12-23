@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+!.env.production.example
+!.env.restore.example
+/data/store.json
+/data/store.json.tmp
+/data/store.json.backup-*
+npm-debug.log*
+/backups/
+/migration-reports/

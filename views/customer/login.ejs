@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng nhập — SportStore</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-page">
+    <header class="navbar auth-navbar">
+        <a class="logo" href="/products"><span class="logo-mark">S</span><span><span class="logo-text">SportStore</span><small>MOVE WITH PURPOSE</small></span></a>
+        <a class="auth-back-link" href="/products">← Trở về cửa hàng</a>
+    </header>
+    <main class="auth-layout">
+        <section class="auth-story">
+            <span class="auth-story-mark">S</span>
+            <span class="eyebrow">Move with purpose</span>
+            <h1>Mỗi ngày là một cơ hội để bứt phá.</h1>
+            <p>Đăng nhập để tiếp tục hành trình thể thao và theo dõi những lựa chọn của bạn tại SportStore.</p>
+            <div class="auth-story-note"><span>✓</span> Thiết bị chất lượng, sẵn sàng cho mục tiêu tiếp theo.</div>
+        </section>
+        <section class="auth-card">
+            <span class="eyebrow">Chào mừng trở lại</span>
+            <h2>Đăng nhập</h2>
+            <p class="auth-description">Nhập thông tin tài khoản SportStore của bạn.</p>
+            <form id="loginForm" novalidate>
+                <label for="loginEmail">Email</label>
+                <input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="ban@email.com" required>
+                <label for="loginPassword">Mật khẩu</label>
+                <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+                <div id="loginMfaField" hidden>
+                    <label for="loginMfaCode">Mã ứng dụng xác thực hoặc mã khôi phục</label>
+                    <input id="loginMfaCode" name="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Mã 6 chữ số hoặc XXXX-XXXX-XXXX">
+                </div>
+                <label class="remember-login"><input id="rememberLogin" type="checkbox"> Ghi nhớ email và đăng nhập trên thiết bị này</label>
+                <p class="auth-message" id="loginMessage" role="status" aria-live="polite"></p>
+                <button class="auth-submit" type="submit">Đăng nhập <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="auth-switch"><a href="/account-recovery">Quên mật khẩu hoặc chưa xác minh email?</a></p>
+            <p class="auth-switch">Chưa có tài khoản? <a href="/register">Tạo tài khoản mới</a></p>
+            <p class="auth-demo-note">Dùng chung trang đăng nhập cho khách hàng, nhân viên và quản lý. Trình duyệt có thể ghi nhớ mật khẩu khi bạn cho phép.</p>
+        </section>
+    </main>
+    <script src="/js/api-client.js"></script><script src="/js/auth.js"></script>
+</body>
+</html>
+

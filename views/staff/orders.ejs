@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Xử lý đơn hàng — SportStore</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <%- include('../customer/partials/admin-sidebar', { role: 'staff', active: 'orders' }) %>
+        <main class="content">
+            <div class="page-heading"><div><h1>Đơn hàng cần xử lý</h1><p>Kiểm tra tồn kho, xác nhận và cập nhật tiến độ giao hàng.</p></div></div>
+            <section class="kpi-cards">
+                <article class="card"><div class="card-top"><span>Đơn mới</span><span class="card-icon">▤</span></div><p id="staffNewOrders">0</p><small>Chờ xác nhận</small></article>
+                <article class="card"><div class="card-top"><span>Đang chuẩn bị</span><span class="card-icon">✓</span></div><p id="staffPreparingOrders">0</p><small>Đã xác nhận, chờ giao</small></article>
+                <article class="card"><div class="card-top"><span>Sẵn sàng giao</span><span class="card-icon">↗</span></div><p id="staffReadyOrders">0</p><small>Đang giao hàng</small></article>
+            </section>
+            <section class="panel">
+                <div class="panel-heading"><div><h2>Danh sách đơn hàng</h2><p>Cập nhật trạng thái ngay sau khi hoàn tất từng bước.</p></div><span class="badge low-stock" id="staffOrderAlert">0 đơn cần xác nhận</span></div>
+                <div class="table-wrap staff-orders-table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Mã đơn / Thời gian</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tồn kho</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+                        <tbody id="staffOrderRows"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/js/store-data.js"></script><script src="/js/api-client.js"></script><script src="/js/staff-orders.js"></script>
+</body>
+</html>
+

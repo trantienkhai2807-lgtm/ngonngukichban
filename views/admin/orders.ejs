@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đơn hàng — SportStore Admin</title><link rel="stylesheet" href="/css/admin.css"></head>
+<body><div class="dashboard-layout"><%- include('../customer/partials/admin-sidebar', { role: 'admin', active: 'orders' }) %><main class="content">
+    <div class="page-heading"><div><h1>Quản lý đơn hàng</h1><p>Tổng quan các đơn hàng và tình trạng xử lý.</p></div></div>
+    <section class="panel"><div class="toolbar"><input id="orderSearch" type="search" placeholder="Tìm mã đơn hoặc khách hàng..." aria-label="Tìm đơn hàng"><span class="breadcrumb">Đơn hàng từ cửa hàng</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Ngày đặt</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="adminOrderRows"></tbody></table><p class="empty-note" id="ordersEmpty">Chưa có đơn hàng.</p></div></section>
+</main></div><script src="/js/store-data.js"></script><script src="/js/api-client.js"></script><script src="/js/admin-dashboard.js"></script></body></html>

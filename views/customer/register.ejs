@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tạo tài khoản — SportStore</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-page">
+    <header class="navbar auth-navbar">
+        <a class="logo" href="/products"><span class="logo-mark">S</span><span><span class="logo-text">SportStore</span><small>MOVE WITH PURPOSE</small></span></a>
+        <a class="auth-back-link" href="/products">← Trở về cửa hàng</a>
+    </header>
+    <main class="auth-layout">
+        <section class="auth-story">
+            <span class="auth-story-mark">S</span>
+            <span class="eyebrow">Bắt đầu hành trình</span>
+            <h1>Tìm đúng thiết bị. Chạm tới mục tiêu.</h1>
+            <p>Tạo tài khoản SportStore để kết nối với cộng đồng yêu thể thao và sẵn sàng cho buổi tập tiếp theo.</p>
+            <div class="auth-story-note"><span>✓</span> Chọn vai trò phù hợp để mở đúng không gian của bạn.</div>
+        </section>
+        <section class="auth-card">
+            <span class="eyebrow">Gia nhập SportStore</span>
+            <h2>Tạo tài khoản</h2>
+            <p class="auth-description">Điền thông tin bên dưới để đăng ký.</p>
+            <form id="registerForm" novalidate>
+                <label for="registerName">Họ và tên</label>
+                <input id="registerName" name="name" type="text" autocomplete="name" placeholder="Tên của bạn" required>
+                <label for="registerEmail">Email</label>
+                <input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="ban@email.com" required>
+                <label for="registerPhone">Số điện thoại</label>
+                <input id="registerPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="09xx xxx xxx" required>
+                <label for="registerPassword">Mật khẩu <span class="field-hint">Ít nhất 8 ký tự</span></label>
+                <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Tạo mật khẩu" required>
+                <label for="confirmPassword">Xác nhận mật khẩu</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Nhập lại mật khẩu" required>
+                <p class="auth-message" id="registerMessage" role="status" aria-live="polite"></p>
+                <button class="auth-submit" type="submit">Tạo tài khoản <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="auth-switch">Đã có tài khoản? <a href="/login">Đăng nhập</a></p>
+            <p class="auth-demo-note">Mật khẩu được lưu dưới dạng băm ở máy chủ; phiên đăng nhập có thời hạn.</p>
+        </section>
+    </main>
+    <script src="/js/api-client.js"></script><script src="/js/auth.js"></script>
+</body>
+</html>
+

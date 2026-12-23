@@ -1,0 +1,14 @@
+<button class="chat-launcher" id="chatLauncher" aria-label="Mở tư vấn viên" aria-expanded="false"><span aria-hidden="true">▰</span></button>
+<section id="chatbot-widget" class="chatbot-container" aria-label="Tư vấn viên AI">
+    <div class="chat-header" id="chatHeader">Hỗ trợ SportStore</div>
+    <div class="chat-tabs" role="tablist" aria-label="Chọn kênh chat">
+        <button type="button" class="chat-tab is-active" data-chat-mode="ai" role="tab" aria-selected="true">Chatbot</button>
+        <button type="button" class="chat-tab" data-chat-mode="support" role="tab" aria-selected="false">Nhân viên hỗ trợ</button>
+    </div>
+    <p class="chat-ai-note">Câu hỏi chatbot có thể được gửi tới dịch vụ AI do cửa hàng cấu hình.</p>
+    <div class="chat-messages" id="chatMessages"><div class="msg ai">Xin chào! Bạn cần SportStore hỗ trợ điều gì?</div></div>
+    <div class="chat-input"><input type="text" id="userInput" placeholder="Nhập câu hỏi của bạn..." aria-label="Nhập câu hỏi"><button id="sendChatMessage" type="button">Gửi</button></div>
+    <button class="chat-support-link" id="requestSupport" type="button" hidden>Kết nối nhân viên hỗ trợ</button>
+</section>
+<script src="/js/api-client.js"></script><script src="/js/chatbot.js"></script>
+

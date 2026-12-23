@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SportStore — Trang chủ</title><link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/header', { activePage: 'home' }) %>
+    <main>
+        <section class="hero page-shell" data-store-banner data-hero-carousel>
+            <img class="hero-art is-active" data-hero-slide data-banner-image data-fallback="/images/home-hero.svg" data-hero-eyebrow="SPORTSTORE / BÓNG ĐÁ" data-hero-title="ĐÁNH THỨC\nBẢN LĨNH" data-hero-description="Từ pha khởi động đến cú sút quyết định — trang bị để tự tin nhập cuộc." data-hero-cta="Khám phá bóng đá" data-hero-url="/products?sport=Bóng%20đá" src="https://cdn.swanseacity.com/sites/default/files/styles/og_image_style_2_1/public/2024-07/DSC09564_0.jpg?h=a7f5b2ca&amp;itok=axq81x9b" alt="" aria-hidden="true" fetchpriority="high">
+            <img class="hero-art" data-hero-slide data-fallback="/images/home-hero.svg" data-hero-eyebrow="SPORTSTORE / CHẠY BỘ" data-hero-title="NHẸ CHÂN\nBỨT TỐC" data-hero-description="Giày êm và trang phục thoáng khí đồng hành trên từng kilomet." data-hero-cta="Chọn đồ chạy bộ" data-hero-url="/products?sport=Chạy%20bộ" src="https://images.unsplash.com/photo-1513378628213-b8f36d8c2878?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=80&amp;w=2400" alt="" aria-hidden="true" loading="eager" decoding="async">
+            <img class="hero-art" data-hero-slide data-fallback="/images/home-hero.svg" data-hero-eyebrow="SPORTSTORE / GYM &amp; FITNESS" data-hero-title="TẬP TRUNG\nBỨT PHÁ" data-hero-description="Nâng cấp góc tập với thiết bị phù hợp cho mục tiêu tiếp theo." data-hero-cta="Khám phá đồ tập" data-hero-url="/products?sport=Gym%20%26%20Fitness" src="https://images.unsplash.com/photo-1704223523518-e3ce27879f99?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=80&amp;w=2400" alt="" aria-hidden="true" loading="eager" decoding="async">
+            <div class="hero-content"><span class="eyebrow" data-banner-eyebrow>SPORTSTORE / BÓNG ĐÁ</span><h1 data-banner-title>ĐÁNH THỨC<br>BẢN LĨNH</h1><p data-banner-subtitle>Từ pha khởi động đến cú sút quyết định — trang bị để tự tin nhập cuộc.</p><a class="button button-light" data-banner-link href="/products?sport=Bóng%20đá">Khám phá bóng đá <span aria-hidden="true">→</span></a></div>
+            <div class="hero-carousel-controls" aria-label="Điều khiển banner">
+                <div class="hero-carousel-dots" role="group" aria-label="Chọn ảnh banner">
+                    <button type="button" class="hero-dot is-active" data-hero-dot="0" aria-label="Ảnh 1: Bóng đá" aria-pressed="true"></button>
+                    <button type="button" class="hero-dot" data-hero-dot="1" aria-label="Ảnh 2: Chạy bộ" aria-pressed="false"></button>
+                    <button type="button" class="hero-dot" data-hero-dot="2" aria-label="Ảnh 3: Tập gym" aria-pressed="false"></button>
+                </div>
+            </div>
+            <div class="hero-autoplay-progress" aria-hidden="true"><span data-hero-progress></span></div>
+        </section>
+        <section class="benefits page-shell"><div class="benefit"><span class="benefit-icon">✓</span><div><strong>Chính hãng 100%</strong><span>Nguồn gốc rõ ràng</span></div></div><div class="benefit"><span class="benefit-icon">↗</span><div><strong>Giao hàng toàn quốc</strong><span>Nhanh chóng, an tâm</span></div></div><div class="benefit"><span class="benefit-icon">♡</span><div><strong>Tư vấn tận tâm</strong><span>Chọn đúng đồ, chơi đúng chất</span></div></div></section>
+        <section class="page-shell home-section">
+            <div class="section-heading"><div><span class="eyebrow">Ưu đãi đang diễn ra</span><h2>Khuyến mãi &amp; Flash Sale</h2><p>Ưu đãi được cập nhật từ chương trình trong cửa hàng.</p></div><a class="button button-outline" href="/products">Mua sắm ngay →</a></div>
+            <div class="promotion-grid" id="homePromotions"></div>
+        </section>
+        <section class="page-shell home-section">
+            <div class="section-heading"><div><span class="eyebrow"></span><h2>Danh mục nổi bật</h2><p>Tìm nhanh nhóm sản phẩm bạn đang cần.</p></div></div>
+            <div class="home-category-grid">
+                <a class="home-category-card category-apparel" href="/products?category=Quần%20áo%20thể%20thao">
+                    <span class="home-category-banner"><span class="home-category-art"><img src="https://assets.adidas.com/images/h_2000%2Cf_auto%2Cq_auto%2Cfl_lossy%2Cc_fill%2Cg_auto/db8de4cb27b54cf79046eacb4348a8ad_9366/Own_the_Run_Tee_Blue_JX2212_01_laydown.jpg" data-fallback="/images/products/product-004.svg" alt="" loading="lazy"></span><span class="home-category-banner-copy"><span class="home-category-number">01 / SPORTSTYLE</span><strong class="home-category-banner-headline">MOVE<br>LIGHT</strong><small>Quần áo thể thao</small><span class="home-category-cta">Khám phá <b aria-hidden="true">↗</b></span></span></span>
+                    <span class="home-category-content">Nhẹ, thoáng khí, linh hoạt</span>
+                </a>
+                <a class="home-category-card category-shoes" href="/products?category=Giày%20thể%20thao">
+                    <span class="home-category-banner"><span class="home-category-art"><img src="https://www.holabirdsports.com/cdn/shop/files/044606_5.jpg?v=1769796625&amp;width=2048" data-fallback="/images/products/product-005.svg" alt="" loading="lazy"></span><span class="home-category-banner-copy"><span class="home-category-number">02 / FOOTWEAR</span><strong class="home-category-banner-headline">RUN<br>FASTER</strong><small>Giày thể thao</small><span class="home-category-cta">Khám phá <b aria-hidden="true">↗</b></span></span></span>
+                    <span class="home-category-content">Sẵn sàng cho mọi bước chạy</span>
+                </a>
+                <a class="home-category-card category-equipment" href="/products?category=Dụng%20cụ%20tập%20luyện">
+                    <span class="home-category-banner"><span class="home-category-art"><img src="https://contents.mediadecathlon.com/p2571328/1cr1/k%24bcd3c25846279cde8d74b9996aef2566/balon-de-futbol-termosellado-talla-5-blanco-fifa-quality-pro.jpg?f=1600x0&amp;format=auto" data-fallback="/images/products/product-001.svg" alt="" loading="lazy"></span><span class="home-category-banner-copy"><span class="home-category-number">03 / TRAINING</span><strong class="home-category-banner-headline">PLAY<br>BOLD</strong><small>Dụng cụ tập luyện</small><span class="home-category-cta">Khám phá <b aria-hidden="true">↗</b></span></span></span>
+                    <span class="home-category-content">Trang bị cho mục tiêu mới</span>
+                </a>
+                <a class="home-category-card category-accessories" href="/products?category=Phụ%20kiện">
+                    <span class="home-category-banner"><span class="home-category-art"><img src="https://www.footballstore.ru/images/gal/28863/goods_28863_0.jpg?cm=2252" data-fallback="/images/products/product-007.svg" alt="" loading="lazy"></span><span class="home-category-banner-copy"><span class="home-category-number">04 / ESSENTIALS</span><strong class="home-category-banner-headline">STAY<br>READY</strong><small>Phụ kiện</small><span class="home-category-cta">Khám phá <b aria-hidden="true">↗</b></span></span></span>
+                    <span class="home-category-content">Hoàn thiện trải nghiệm tập</span>
+                </a>
+            </div>
+        </section>
+        <section class="page-shell home-section">
+            <div class="section-heading"><div><span class="eyebrow"></span><h2>Sản phẩm nổi bật</h2></div><a href="/products">Xem tất cả →</a></div>
+            <div class="product-grid home-product-grid" id="homeFeatured"></div>
+        </section>
+        <section class="page-shell home-section">
+            <div class="section-heading"><div><span class="eyebrow">Được khách hàng lựa chọn</span><h2>Sản phẩm bán chạy</h2><p>Xếp hạng theo số lượng sản phẩm trong các đơn hàng đã tạo.</p></div><a href="/products">Khám phá thêm →</a></div>
+            <div class="product-grid home-product-grid" id="homeBestSellers"></div>
+        </section>
+        <section class="page-shell home-section">
+            <div class="section-heading"><div><span class="eyebrow">Cập nhật gần đây</span><h2>Sản phẩm mới</h2><p>Những món đồ mới được bổ sung vào cửa hàng.</p></div><a href="/products?sort=newest">Xem sản phẩm mới →</a></div>
+            <div class="product-grid home-product-grid" id="homeNewArrivals"></div>
+        </section>
+        <section class="page-shell home-section home-brands-section">
+            <div class="section-heading"><div><span class="eyebrow">Thương hiệu thể thao</span><h2>Chọn thương hiệu bạn tin dùng</h2></div></div>
+            <nav class="brand-rail" id="homeBrandRail" aria-label="Lọc sản phẩm theo thương hiệu"></nav>
+        </section>
+        <section class="page-shell home-section">
+            <div class="section-heading"><div><span class="eyebrow">AI · HYBRID RECOMMENDER</span><h2>Gợi ý dành cho bạn</h2><p>Kết hợp đặc điểm sản phẩm, hành vi mua sắm và độ phổ biến. Đăng nhập để cá nhân hóa theo đơn hàng, giỏ hàng và đánh giá của bạn.</p></div></div><form class="recommendation-controls" id="recommendationPreferences"><label>Môn thể thao<select id="recommendSport"><option value="">Tất cả môn</option><option>Bóng đá</option><option>Cầu lông</option><option>Chạy bộ</option><option>Gym &amp; Fitness</option></select></label><label>Ngân sách<select id="recommendBudget"><option value="">Mọi mức giá</option><option value="500000">Đến 500.000đ</option><option value="1000000">Đến 1.000.000đ</option><option value="2000000">Đến 2.000.000đ</option></select></label><button class="button button-outline" type="submit">Tạo gợi ý AI</button></form><p id="recommendationStatus" class="recommendation-status" role="status"></p>
+            <div class="product-grid home-product-grid" id="homeRecommended"></div>
+        </section>
+    </main>
+    <%- include('./partials/footer') %><%- include('./partials/chatbot') %><script src="/js/main.js"></script><script src="/js/store-data.js"></script><script src="/js/api-client.js"></script><script src="/js/storefront.js"></script><script src="/js/wishlist.js"></script><script src="/js/banner-carousel.js"></script>
+</body>
+</html>
+
+
+

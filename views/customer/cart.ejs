@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giỏ hàng — SportStore</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="announcement">Giao hàng miễn phí cho đơn từ <strong>500.000đ</strong> · Đổi trả dễ dàng trong 7 ngày</div>
+    <header class="navbar">
+        <a class="logo" href="/products"><span class="logo-mark">S</span><span><span class="logo-text">SportStore</span><small>MOVE WITH PURPOSE</small></span></a>
+        <nav class="nav-links" aria-label="Điều hướng chính"><a href="/products">Sản phẩm</a><a href="/my-orders">Đơn hàng</a></nav>
+        <div class="nav-actions"><a class="cart-link account-link" href="/login">Tài khoản</a><a class="cart-link active" href="/cart">♧ Giỏ hàng <span class="cart-count" id="cartCount">0</span></a></div>
+    </header>
+    <main class="page-shell content-page">
+        <span class="eyebrow">Sẵn sàng cho bước tiếp theo</span>
+        <h1 class="page-title">Giỏ hàng của bạn</h1>
+        <p class="page-intro">Kiểm tra sản phẩm trước khi hoàn tất đơn hàng.</p>
+        <div class="cart-layout">
+            <section class="table-card" id="cartItemsCard">
+                <table class="data-table">
+                    <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th><th></th></tr></thead>
+                    <tbody id="cartTableBody"></tbody>
+                </table>
+            </section>
+            <aside class="summary-card" id="cartSummary">
+                <h2>Tóm tắt đơn hàng</h2>
+                <div class="summary-row"><span>Tạm tính</span><span id="subtotalPrice">0đ</span></div>
+                <div class="cart-voucher"><label for="voucherCode">Mã ưu đãi</label><div><input id="voucherCode" placeholder="Nhập mã voucher"><button type="button" id="applyVoucher">Áp dụng</button></div><small id="voucherMessage" role="status"></small></div>
+                <div class="summary-row discount-row" id="discountRow" hidden><span>Ưu đãi</span><span id="discountPrice">−0đ</span></div>
+                <div class="summary-row"><span>Phí vận chuyển</span><span>Miễn phí</span></div>
+                <div class="summary-row summary-total"><span>Tổng cộng</span><span id="totalPrice">0đ</span></div>
+                <a class="button" id="checkoutButton" href="/checkout">Tiến hành đặt hàng <span aria-hidden="true">→</span></a>
+                <p class="summary-note">Đơn hàng của bạn được bảo mật an toàn.</p>
+            </aside>
+        </div>
+        <section class="empty-state" id="cartEmpty" hidden>
+            <strong>Giỏ hàng đang trống</strong>
+            <span>Khám phá thiết bị phù hợp cho buổi tập tiếp theo của bạn.</span><br>
+            <a class="button" href="/products">Khám phá sản phẩm</a>
+        </section>
+    </main>
+    <%- include('./partials/footer') %>
+    <script src="/js/main.js"></script>
+    <script src="/js/store-data.js"></script><script src="/js/api-client.js"></script>
+    <script src="/js/cart.js"></script>
+</body>
+</html>
+

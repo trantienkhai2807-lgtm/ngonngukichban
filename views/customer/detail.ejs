@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#12392c">
+    <title>Sản phẩm — SportStore</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/header', { activePage: 'products' }) %>
+    <main class="page-shell product-detail-page">
+        <nav class="breadcrumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href="/products">Sản phẩm</a><span aria-hidden="true">/</span><span id="detailBreadcrumb">Chi tiết</span></nav>
+        <section class="detail-container" aria-labelledby="detailName">
+            <div class="detail-gallery">
+                <div class="detail-image-stage">
+                    <span class="detail-image-kicker">SPORTSTORE · AUTHENTIC GEAR</span>
+                    <img class="detail-img" id="detailImage" src="" alt="">
+                    <span class="detail-image-caption">Sẵn sàng cho bước tiến tiếp theo</span>
+                </div>
+                <div class="detail-gallery-note"><span aria-hidden="true">✦</span><span>Ảnh sản phẩm minh họa theo đúng mặt hàng</span></div>
+            </div>
+            <div class="detail-info" id="detailInfo">
+                <span class="eyebrow" id="detailCategory"></span>
+                <p class="detail-product-code">Mã sản phẩm <strong id="detailProductCode">—</strong></p>
+                <h1 id="detailName"></h1>
+                <div class="detail-rating-row"><div class="rating">★★★★★</div><span id="detailReviewCount">Đánh giá khách hàng</span><span class="detail-rating-divider">·</span><span id="detailStock"></span></div>
+                <p class="price detail-price" id="detailPrice"></p>
+                <p class="product-sale-status" id="detailSaleStatus" hidden></p>
+                <p class="detail-description" id="detailDescription"></p>
+
+                <div class="variant-picker">
+                    <div class="variant-heading"><strong>Màu sắc</strong><span id="selectedColorLabel"></span></div>
+                    <div class="variant-options color-options" id="detailColors" role="group" aria-label="Chọn màu"></div>
+                </div>
+                <div class="variant-picker">
+                    <div class="variant-heading"><strong>Kích cỡ / phân loại</strong><span id="selectedSizeLabel"></span></div>
+                    <div class="variant-options size-options" id="detailSizes" role="group" aria-label="Chọn kích cỡ"></div>
+                </div>
+
+                <div class="detail-quantity-row">
+                    <label for="detailQuantity">Số lượng</label>
+                    <div class="quantity-input-wrap"><button type="button" data-quantity-step="-1" aria-label="Giảm số lượng">−</button><input id="detailQuantity" type="number" value="1" min="1" max="99" aria-label="Số lượng"><button type="button" data-quantity-step="1" aria-label="Tăng số lượng">+</button></div>
+                    <span class="detail-stock-note">Còn hàng · Giao nhanh toàn quốc</span>
+                </div>
+                <div class="detail-actions">
+                    <button class="button" id="detailAddToCart" type="button">Thêm vào giỏ hàng <span aria-hidden="true">→</span></button>
+                    <button class="button button-outline detail-buy-now" id="detailBuyNow" type="button">Mua ngay</button>
+                    <button class="button-outline" id="detailWishlist" type="button" title="Sản phẩm yêu thích" aria-label="Sản phẩm yêu thích">♡</button>
+                </div>
+                <div class="detail-promises"><span>✓ Hàng chính hãng</span><span>↗ Đổi trả trong 7 ngày</span><span>▣ Thanh toán an toàn</span></div>
+                <details class="detail-more-info"><summary>Thông tin sản phẩm</summary><div class="detail-specs"><div><strong>Thương hiệu</strong><span id="detailBrand"></span></div><div><strong>Danh mục</strong><span id="detailCategoryName"></span></div></div><p class="detail-spec-line" id="detailSpecs"></p></details>
+            </div>
+        </section>
+
+        <section class="related-section" aria-labelledby="relatedTitle">
+            <div class="section-heading"><div><span class="eyebrow">Dành cho bạn</span><h2 id="relatedTitle">Sản phẩm cùng bộ môn</h2></div><a href="/products">Xem tất cả <span aria-hidden="true">→</span></a></div>
+            <div class="product-grid" id="relatedProducts"></div>
+        </section>
+
+        <section class="rating-section">
+            <h2>Đánh giá từ khách hàng</h2>
+            <p>Chia sẻ trải nghiệm của bạn để giúp cộng đồng chọn đúng sản phẩm.</p>
+            <div class="add-review"><h4>Viết đánh giá của bạn</h4><select id="reviewRating" aria-label="Số sao đánh giá"><option value="5">★★★★★ — Rất tốt</option><option value="4">★★★★☆ — Tốt</option><option value="3">★★★☆☆ — Bình thường</option></select><textarea id="reviewComment" rows="3" placeholder="Chia sẻ cảm nhận của bạn..." aria-label="Nội dung đánh giá"></textarea><button class="button" id="submitReview" type="button">Gửi đánh giá</button></div>
+            <div id="reviewsList"></div>
+        </section>
+    </main>
+    <%- include('./partials/footer') %>
+    <%- include('./partials/chatbot') %>
+    <script src="/js/main.js"></script>
+    <script src="/js/store-data.js"></script>
+    <script src="/js/api-client.js"></script>
+    <script src="/js/storefront.js"></script>
+    <script src="/js/review.js"></script>
+</body>
+</html>

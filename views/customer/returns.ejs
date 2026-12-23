@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Đổi trả sản phẩm — SportStore</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+    <%- include('./partials/header') %>
+    <main class="page-shell content-page">
+        <span class="eyebrow">Hỗ trợ sau mua hàng</span><h1 class="page-title">Đổi trả sản phẩm</h1>
+        <p class="page-intro">Gửi yêu cầu trong vòng 7 ngày kể từ khi đơn hàng được giao thành công.</p>
+        <section class="summary-card" id="returnSignIn" hidden><h2>Đăng nhập để gửi yêu cầu</h2><p>Yêu cầu đổi trả được gắn với đơn hàng trong tài khoản của bạn.</p><a class="button" href="/login">Đăng nhập</a></section>
+        <div class="returns-layout" id="returnsWorkspace" hidden>
+            <form class="summary-card" id="returnForm">
+                <h2>Tạo yêu cầu đổi trả</h2>
+                <label for="returnOrder">Đơn hàng đã giao</label><select id="returnOrder" required><option value="">Đang tải đơn hàng…</option></select>
+                <label for="returnProduct">Sản phẩm</label><select id="returnProduct" required><option value="">Chọn đơn hàng trước</option></select>
+                <label for="returnQuantity">Số lượng</label><input id="returnQuantity" type="number" min="1" value="1" required>
+                <label for="returnReason">Lý do đổi trả</label><textarea id="returnReason" rows="4" minlength="8" maxlength="500" required placeholder="Mô tả tình trạng sản phẩm hoặc lý do đổi trả"></textarea>
+                <p class="auth-message" id="returnMessage" role="status"></p><button class="button" type="submit">Gửi yêu cầu</button>
+            </form>
+            <section class="panel return-history"><div class="panel-heading"><div><h2>Yêu cầu của tôi</h2><p>Theo dõi trạng thái xử lý từ nhân viên.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Mã yêu cầu</th><th>Đơn hàng</th><th>Sản phẩm</th><th>Ngày gửi</th><th>Trạng thái</th></tr></thead><tbody id="returnRows"></tbody></table></div><p class="empty-note" id="returnsEmpty" hidden>Chưa có yêu cầu đổi trả.</p></section>
+        </div>
+    </main>
+    <%- include('./partials/footer') %>
+    <script src="/js/main.js"></script><script src="/js/api-client.js"></script><script src="/js/customer-returns.js"></script>
+</body>
+</html>

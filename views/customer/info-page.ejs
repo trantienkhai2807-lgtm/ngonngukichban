@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="<%= title %> của SportStore">
+    <title><%= title %> — SportStore</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/header') %>
+    <main class="page-shell content-page info-page">
+        <nav class="info-breadcrumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span>/</span><span><%= title %></span></nav>
+        <span class="eyebrow"><%= eyebrow %></span>
+        <h1 class="page-title"><%= title %></h1>
+        <p class="page-intro"><%= intro %></p>
+        <% if (typeof contact !== 'undefined' && contact) { %>
+            <section class="info-contact-grid" aria-label="Thông tin liên hệ">
+                <article class="info-contact-card"><span>Email hỗ trợ</span><% if (contact.email) { %><a href="mailto:<%= contact.email %>"><%= contact.email %></a><% } else { %><strong>Chưa cấu hình</strong><% } %></article>
+                <article class="info-contact-card"><span>Điện thoại</span><% if (contact.phone) { %><a href="tel:<%= contact.phone.replace(/[^+\d]/g, '') %>"><%= contact.phone %></a><% } else { %><strong>Chưa cấu hình</strong><% } %></article>
+                <article class="info-contact-card"><span>Địa chỉ</span><strong><%= contact.address || 'Chưa cấu hình' %></strong></article>
+                <article class="info-contact-card"><span>Giờ hỗ trợ</span><strong><%= contact.hours || 'Chưa cấu hình' %></strong></article>
+            </section>
+        <% } %>
+        <div class="info-sections">
+            <% sections.forEach((section, index) => { %>
+                <section class="info-section">
+                    <span class="info-section-number"><%= String(index + 1).padStart(2, '0') %></span>
+                    <div><h2><%= section.title %></h2><% section.paragraphs.forEach(paragraph => { %><p><%= paragraph %></p><% }) %></div>
+                </section>
+            <% }) %>
+        </div>
+        <p class="info-last-updated">Cập nhật nội dung: <time datetime="<%= new Date().toISOString().slice(0, 10) %>"><%= new Date().toLocaleDateString('vi-VN') %></time></p>
+    </main>
+    <%- include('./partials/footer') %>
+</body>
+</html>

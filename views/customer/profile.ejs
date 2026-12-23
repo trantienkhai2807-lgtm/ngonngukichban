@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tài khoản — SportStore</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+    <%- include('./partials/header') %>
+    <main class="page-shell content-page">
+        <span class="eyebrow">Không gian cá nhân</span><h1 class="page-title">Thông tin tài khoản</h1><p class="page-intro">Cập nhật thông tin cá nhân và quản lý các địa chỉ giao hàng đã lưu.</p>
+        <form class="summary-card profile-form" id="profileForm">
+            <h2>Thông tin cá nhân &amp; giao nhận</h2>
+            <label for="profileName">Họ và tên</label><input id="profileName" name="name" required>
+            <label for="profileEmail">Email</label><input id="profileEmail" name="email" type="email" readonly>
+            <label for="profilePhone">Số điện thoại</label><input id="profilePhone" name="phone" type="tel" required>
+            <label for="profileAddress">Địa chỉ mặc định</label><textarea id="profileAddress" name="address" rows="3"></textarea>
+            <p class="auth-message" id="profileMessage" role="status"></p>
+            <div class="profile-actions">
+                <button class="button" type="submit">Lưu thông tin</button>
+                <a class="button button-outline" href="/my-orders">Xem lịch sử mua hàng</a>
+                <button type="button" class="button button-outline" id="logoutButton">Đăng xuất</button>
+            </div>
+        </form>
+        <section class="summary-card address-book" aria-labelledby="addressBookTitle">
+            <h2 id="addressBookTitle">Sổ địa chỉ giao hàng</h2>
+            <p>Địa chỉ được lưu riêng trong tài khoản của bạn và có thể chọn khi thanh toán.</p>
+            <form id="savedAddressForm" class="saved-address-form">
+                <input type="hidden" name="addressId" id="savedAddressId">
+                <label for="savedAddressName">Người nhận</label><input id="savedAddressName" name="name" required autocomplete="name">
+                <label for="savedAddressPhone">Số điện thoại</label><input id="savedAddressPhone" name="phone" type="tel" required autocomplete="tel">
+                <label for="savedAddressText">Địa chỉ</label><textarea id="savedAddressText" name="address" rows="3" required autocomplete="street-address"></textarea>
+                <label class="address-default-toggle"><input type="checkbox" name="isDefault" id="savedAddressDefault"> Đặt làm địa chỉ mặc định</label>
+                <p class="auth-message" id="savedAddressMessage" role="status"></p>
+                <div class="profile-actions"><button class="button" id="savedAddressSubmit" type="submit">Thêm địa chỉ</button><button class="button button-outline" id="savedAddressCancel" type="button" hidden>Hủy sửa</button></div>
+            </form>
+            <div id="savedAddressList" class="saved-address-list" aria-live="polite"></div>
+        </section>
+    </main>
+    <%- include('./partials/footer') %><script src="/js/main.js"></script><script src="/js/api-client.js"></script><script src="/js/customer-addresses.js"></script><script src="/js/customer-profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+node_modules
+npm-debug.log*
+backups
+migration-reports
+data/store.json
+data/store.json.tmp
+data/store.json.backup-*
+test

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sản phẩm — SportStore Admin</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <%- include('../customer/partials/admin-sidebar', { role: 'admin', active: 'products' }) %>
+        <main class="content">
+            <div class="page-heading"><div><h1>Quản lý sản phẩm</h1><p>Thêm, sửa, tìm kiếm, nhập/xuất và theo dõi tồn kho sản phẩm.</p></div><button class="btn-primary" id="addProduct">＋ Thêm sản phẩm <kbd>Alt+N</kbd></button></div>
+            <section class="panel">
+                <div class="inventory-summary" id="inventorySummary"></div>
+                <div class="product-admin-toolbar">
+                    <input type="search" id="productSearch" placeholder="Tìm tên, mã, mô tả, môn thể thao..." aria-label="Tìm sản phẩm">
+                    <label class="stock-filter"><input type="checkbox" id="lowStockOnly"> Chỉ hàng sắp hết</label>
+                    <details class="column-settings">
+                        <summary>Cột hiển thị</summary>
+                        <div class="column-settings-menu" id="columnSettingsMenu">
+                            <label><input type="checkbox" data-column-toggle="name" checked> Sản phẩm</label>
+                            <label><input type="checkbox" data-column-toggle="category" checked> Danh mục / Thương hiệu</label>
+                            <label><input type="checkbox" data-column-toggle="price" checked> Giá bán</label>
+                            <label><input type="checkbox" data-column-toggle="sold" checked> Đã bán</label>
+                            <label><input type="checkbox" data-column-toggle="stock" checked> Tồn kho</label>
+                            <label><input type="checkbox" data-column-toggle="status" checked> Trạng thái</label>
+                            <label><input type="checkbox" data-column-toggle="createdAt" checked> Ngày tạo</label>
+                            <label><input type="checkbox" data-column-toggle="updatedAt" checked> Cập nhật</label>
+                        </div>
+                    </details>
+                    <div class="product-file-actions">
+                        <button type="button" class="secondary" id="importProducts">Nhập CSV (Excel), JSON, XML</button>
+                        <button type="button" class="secondary" id="exportCsv">Xuất CSV</button>
+                        <button type="button" class="secondary" id="exportJson">Xuất JSON</button>
+                        <button type="button" class="secondary" id="exportXml">Xuất XML</button>
+                        <input type="file" id="productImportFile" accept=".csv,.txt,.json,.xml,text/csv,application/json,text/xml,application/xml" hidden>
+                    </div>
+                </div>
+                <div class="bulk-product-toolbar" id="bulkProductToolbar" hidden>
+                    <span id="selectedProductCount" role="status">0 sản phẩm được chọn</span>
+                    <button type="button" class="secondary" id="copySelectedProducts">Sao chép đã chọn</button>
+                    <button type="button" class="danger" id="archiveSelectedProducts">Ngừng bán đã chọn</button>
+                    <span class="shortcut-hint">Phím tắt: <kbd>Alt+S</kbd> tìm · <kbd>Alt+E</kbd> sửa · <kbd>Alt+C</kbd> sao chép · <kbd>Alt+Delete</kbd> ngừng bán</span>
+                </div>
+                <p class="form-hint" id="productImportStatus" role="status" aria-live="polite"></p>
+                <div class="table-wrap products-table-wrap">
+                    <table class="data-table product-admin-table">
+                        <thead><tr>
+                            <th class="select-column"><input type="checkbox" id="selectVisibleProducts" aria-label="Chọn sản phẩm trên trang này"></th>
+                            <th data-column="name">Sản phẩm</th><th data-column="category">Danh mục / Thương hiệu</th><th data-column="price">Giá bán</th><th data-column="sold">Đã bán</th><th data-column="stock">Tồn kho</th><th data-column="status">Trạng thái</th><th data-column="createdAt">Ngày tạo</th><th data-column="updatedAt">Cập nhật</th><th class="actions-column">Thao tác</th>
+                        </tr></thead>
+                        <tbody id="adminProductRows"></tbody>
+                    </table>
+                    <p class="empty-note" id="noProducts" hidden>Không tìm thấy sản phẩm phù hợp.</p>
+                </div>
+                <div class="product-pagination" id="productPagination">
+                    <label>Số dòng
+                        <select id="productsPerPage" aria-label="Số sản phẩm mỗi trang"><option value="10">10</option><option value="12" selected>12</option><option value="15">15</option></select>
+                    </label>
+                    <span id="productPageStatus" aria-live="polite">Trang 1</span>
+                    <button type="button" class="secondary" id="previousProductPage" aria-label="Trang trước">‹ Trước</button>
+                    <button type="button" class="secondary" id="nextProductPage" aria-label="Trang sau">Sau ›</button>
+                </div>
+            </section>
+            <dialog class="admin-dialog product-detail-dialog" id="productDetailDialog">
+                <div class="dialog-form">
+                    <div class="dialog-heading"><div><span class="eyebrow">Thông tin sản phẩm</span><h2 id="productDetailTitle">Chi tiết sản phẩm</h2></div><button type="button" class="icon-close" id="closeProductDetail" aria-label="Đóng">×</button></div>
+                    <div class="product-detail-grid" id="productDetailContent"></div>
+                    <div class="dialog-actions"><button type="button" class="button-outline" id="editProductFromDetail">Sửa sản phẩm</button><button type="button" class="btn-primary" id="closeProductDetailFooter">Đóng</button></div>
+                </div>
+            </dialog>
+            <dialog class="admin-dialog stock-dialog" id="stockDialog" aria-labelledby="stockDialogTitle">
+                <form id="stockForm" class="admin-form dialog-form stock-dialog-form">
+                    <input type="hidden" name="productId">
+                    <div class="dialog-heading"><div><span class="eyebrow">Cập nhật tồn kho</span><h2 id="stockDialogTitle">Nhập thêm sản phẩm</h2></div><button type="button" class="icon-close" id="closeStockDialog" aria-label="Đóng">×</button></div>
+                    <div class="stock-product-summary wide-field"><strong id="stockProductName"></strong><span id="stockCurrentQuantity"></span></div>
+                    <label class="wide-field">Số lượng nhập thêm<input name="amount" type="number" min="1" step="1" inputmode="numeric" value="1" required></label>
+                    <p class="form-hint wide-field" id="stockFormMessage" role="status" aria-live="polite">Số lượng này sẽ được cộng vào tồn kho hiện tại.</p>
+                    <div class="dialog-actions"><button type="button" class="button-outline" id="cancelStockDialog">Hủy</button><button type="submit" class="btn-primary" id="confirmStockReceipt">Xác nhận nhập kho</button></div>
+                </form>
+            </dialog>
+            <dialog class="admin-dialog" id="productDialog">
+                <form id="productForm" class="admin-form dialog-form">
+                    <div class="dialog-heading"><div><span class="eyebrow">Danh mục sản phẩm</span><h2 id="productDialogTitle">Thêm sản phẩm</h2></div><button type="button" class="icon-close" id="closeProductDialog" aria-label="Đóng">×</button></div>
+                    <input type="hidden" name="id">
+                    <label>Tên sản phẩm<input name="name" required></label>
+                    <label>Danh mục<select name="category" required></select></label>
+                    <label>Thương hiệu<input name="brand" required></label>
+                    <label>Môn thể thao<input name="sport" required></label>
+                    <label>Giá bán (đ)<input name="price" type="number" min="1" required></label>
+                    <label>Giá khuyến mãi (0 nếu không)<input name="salePrice" type="number" min="0"></label>
+                    <label>Tồn kho<input name="stock" type="number" min="0" required></label>
+                    <label>Đơn vị<input name="unit" maxlength="40" placeholder="Cái, đôi, bộ, kg"></label>
+                    <label>Kích cỡ, ngăn cách bằng dấu phẩy<input name="sizes" placeholder="S, M, L"></label>
+                    <label>Màu sắc, ngăn cách bằng dấu phẩy<input name="colors" placeholder="Đen, Trắng, Xanh navy"></label>
+                    <label class="wide-field">Đường dẫn ảnh trong public/images<input name="image" type="text" placeholder="/images/products/product-001.svg" aria-describedby="imageHelp"></label>
+                    <p class="form-hint wide-field" id="imageHelp">Chọn ảnh trong thư mục public/images rồi nhập đường dẫn bắt đầu bằng /images/ (ví dụ: /images/products/product-001.svg). Banner trang chủ dùng tệp /images/home-hero.svg.</p>
+                    <label class="wide-field">Mô tả<textarea name="description" rows="3"></textarea></label>
+                    <label class="wide-field">Thông số kỹ thuật<textarea name="specs" rows="2"></textarea></label>
+                    <div class="dialog-actions"><button type="button" class="button-outline" id="cancelProduct">Hủy</button><button type="submit" class="btn-primary">Lưu sản phẩm</button></div>
+                </form>
+            </dialog>
+        </main>
+    </div>
+    <script src="/js/store-data.js"></script><script src="/js/api-client.js"></script><script src="/js/admin-products.js"></script>
+</body>
+</html>
+

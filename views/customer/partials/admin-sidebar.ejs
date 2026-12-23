@@ -1,0 +1,24 @@
+<nav class="sidebar">
+    <a class="sidebar-brand" href="<%= role === 'staff' ? '/staff/orders' : '/admin/reports' %>"><span class="sidebar-mark">S</span><span><h2>SportStore</h2><small><%= role === 'staff' ? 'CỔNG NHÂN VIÊN' : 'QUẢN TRỊ HỆ THỐNG' %></small></span></a>
+    <div class="staff-account-chip"><span class="avatar"><%= role === 'staff' ? 'NV' : 'AD' %></span><span><%= role === 'staff' ? 'Nhân viên' : 'Quản trị viên' %> · Tài khoản</span></div>
+    <button class="portal-logout" type="button" id="portalLogout">↪ &nbsp; Đăng xuất</button>
+    <div class="sidebar-label"><%= role === 'staff' ? 'Công việc' : 'Không gian làm việc' %></div>
+    <ul>
+        <% if (role === 'staff') { %>
+            <li><a class="<%= active === 'orders' ? 'active' : '' %>" href="/staff/orders">↗ &nbsp; Xử lý đơn hàng</a></li>
+            <li><a class="<%= active === 'products' ? 'active' : '' %>" href="/staff/products">＋ &nbsp; Thêm sản phẩm</a></li>
+            <li><a class="<%= active === 'returns' ? 'active' : '' %>" href="/staff/returns">↩ &nbsp; Đổi trả sản phẩm</a></li>
+            <li><a class="<%= active === 'lookup' ? 'active' : '' %>" href="/staff/product-lookup">⌕ &nbsp; Tra cứu sản phẩm</a></li>
+            <li><a class="<%= active === 'support' ? 'active' : '' %>" href="/staff/support">✉ &nbsp; Hỗ trợ khách hàng</a></li>
+        <% } else { %>
+            <li><a class="<%= active === 'reports' ? 'active' : '' %>" href="/admin/reports">▥ &nbsp; Báo cáo</a></li>
+            <li><a class="<%= active === 'categories' ? 'active' : '' %>" href="/admin/categories">▦ &nbsp; Danh mục</a></li>
+            <li><a class="<%= active === 'products' ? 'active' : '' %>" href="/admin/products">▧ &nbsp; Sản phẩm & tồn kho</a></li>
+            <li><a class="<%= active === 'promotions' ? 'active' : '' %>" href="/admin/promotions">％ &nbsp; Khuyến mãi</a></li>
+            <li><a class="<%= active === 'orders' ? 'active' : '' %>" href="/admin/orders">▤ &nbsp; Đơn hàng</a></li>
+            <li><a class="<%= active === 'users' ? 'active' : '' %>" href="/admin/users">♙ &nbsp; Tài khoản</a></li>
+            <li><a class="<%= active === 'security' ? 'active' : '' %>" href="/admin/security">⛨ &nbsp; Bảo mật</a></li>
+        <% } %>
+    </ul>
+</nav>
+<script src="/js/portal-session.js"></script>

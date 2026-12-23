@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#12392c">
+    <title>SportStore — Nâng tầm phong độ mỗi ngày</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="products-page">
+    <%- include('./partials/header', { activePage: 'products' }) %>
+
+    <main>
+        <section class="hero page-shell" data-hero-carousel>
+<img class="hero-art is-active" data-hero-slide data-hero-eyebrow="ĐÁNH THỨC BẢN LĨNH" data-hero-title="Ra sân tự tin.\nChơi trọn đam mê." data-hero-description="Trang bị bóng đá chính hãng cho từng pha bóng đáng nhớ." data-hero-cta="Khám phá bóng đá" data-hero-url="/products?sport=Bóng%20đá" src="https://cdn.swanseacity.com/sites/default/files/styles/og_image_style_2_1/public/2024-07/DSC09564_0.jpg?h=a7f5b2ca&amp;itok=axq81x9b" alt="" aria-hidden="true" fetchpriority="high">
+            <img class="hero-art" data-hero-slide data-hero-eyebrow="BẮT NHỊP MỖI NGÀY" data-hero-title="Mỗi bước chạy\nlà một tiến bộ." data-hero-description="Giày và trang phục nhẹ thoáng, sẵn sàng đồng hành cùng bạn." data-hero-cta="Chọn đồ chạy bộ" data-hero-url="/products?sport=Chạy%20bộ" src="https://images.unsplash.com/photo-1513378628213-b8f36d8c2878?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=80&amp;w=2400" alt="" aria-hidden="true" loading="eager" decoding="async">
+            <img class="hero-art" data-hero-slide data-hero-eyebrow="VƯỢT QUA GIỚI HẠN" data-hero-title="Tập trung hôm nay.\nMạnh mẽ ngày mai." data-hero-description="Nâng cấp góc tập của bạn với dụng cụ gym bền chắc, tiện dụng." data-hero-cta="Khám phá đồ tập" data-hero-url="/products?sport=Gym%20%26%20Fitness" src="https://images.unsplash.com/photo-1704223523518-e3ce27879f99?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=80&amp;w=2400" alt="" aria-hidden="true" loading="eager" decoding="async">
+            <div class="hero-content">
+                <span class="eyebrow" data-hero-copy-eyebrow>ĐÁNH THỨC BẢN LĨNH</span>
+                <h1 data-hero-copy-title>Ra sân tự tin.<br>Chơi trọn đam mê.</h1>
+                <p data-hero-copy-description>Trang bị bóng đá chính hãng cho từng pha bóng đáng nhớ.</p>
+                <a class="button button-light" data-hero-copy-cta href="/products?sport=Bóng%20đá">Khám phá bóng đá <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-carousel-controls" aria-label="Điều khiển banner">
+                <div class="hero-carousel-dots" role="group" aria-label="Chọn ảnh banner">
+                    <button type="button" class="hero-dot is-active" data-hero-dot="0" aria-label="Ảnh 1: Bóng đá" aria-pressed="true"></button>
+                    <button type="button" class="hero-dot" data-hero-dot="1" aria-label="Ảnh 2: Chạy bộ" aria-pressed="false"></button>
+                    <button type="button" class="hero-dot" data-hero-dot="2" aria-label="Ảnh 3: Tập gym" aria-pressed="false"></button>
+                </div>
+            </div>
+        </section>
+
+        <section class="benefits page-shell" aria-label="Lợi ích mua sắm">
+            <div class="benefit"><span class="benefit-icon">✓</span><div><strong>Chính hãng 100%</strong><span>Cam kết nguồn gốc rõ ràng</span></div></div>
+            <div class="benefit"><span class="benefit-icon">↗</span><div><strong>Giao hàng toàn quốc</strong><span>Nhanh chóng, an tâm nhận hàng</span></div></div>
+            <div class="benefit"><span class="benefit-icon">♡</span><div><strong>Tư vấn tận tâm</strong><span>Chọn đúng đồ, chơi đúng chất</span></div></div>
+        </section>
+
+        <section class="page-shell" id="products">
+            <div class="section-heading">
+                <div><span class="eyebrow">SPORTSTORE · CỬA HÀNG</span><h2>Khám phá sản phẩm</h2><p>Dùng bộ lọc để tìm nhanh món đồ phù hợp.</p></div>
+            </div>
+            <div class="shop-layout">
+                <button class="mobile-filter-toggle" id="mobileFilterToggle" type="button" aria-expanded="false" aria-controls="productFilters">
+                    <span data-filter-toggle-label>⚙ Bộ lọc sản phẩm</span>
+                    <span class="mobile-filter-count" id="activeFilterCount" hidden></span>
+                </button>
+                <aside class="sidebar-filter" id="productFilters">
+                    <h3>Bộ lọc sản phẩm</h3>
+                    <button class="filter-reset" type="button" id="resetFilters">Xóa bộ lọc</button>
+                    <div class="filter-group">
+                        <h4>Môn thể thao</h4>
+                        <div id="sportFilterList"></div>
+                    </div>
+                    <div class="filter-group">
+                        <h4>Danh mục</h4>
+                        <select id="categoryFilter" aria-label="Lọc theo danh mục"><option value="">Tất cả danh mục</option></select>
+                    </div>
+                    <div class="filter-group">
+                        <h4>Thương hiệu</h4>
+                        <select id="brandFilter" aria-label="Lọc theo thương hiệu"><option value="">Tất cả thương hiệu</option></select>
+                    </div>
+                    <div class="filter-group">
+                        <h4>Kích cỡ</h4>
+                        <select id="sizeFilter" aria-label="Lọc theo kích cỡ"><option value="">Tất cả kích cỡ</option></select>
+                    </div>
+                    <div class="filter-group">
+                        <h4>Khoảng giá</h4>
+                        <select id="priceFilter" aria-label="Lọc theo khoảng giá">
+                            <option value="all">Tất cả mức giá</option>
+                            <option value="0-500000">Dưới 500.000đ</option>
+                            <option value="500000-2000000">500.000đ – 2.000.000đ</option>
+                            <option value="2000000+">Trên 2.000.000đ</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <h4>Tình trạng</h4>
+                        <label><input type="checkbox" id="availableOnly"> Chỉ sản phẩm đang bán</label>
+                    </div>
+                </aside>
+
+                <div class="catalog-results">
+                    <nav class="category-quick-nav" id="categoryQuickNav" aria-label="Danh mục sản phẩm">
+                        <button type="button" class="category-shortcut is-active" data-category-shortcut="" aria-pressed="true"><span>Tất cả</span></button>
+                    </nav>
+                    <div class="search-suggestions"><span>Tìm nhanh:</span><button type="button" data-search-suggestion="chạy bộ">Giày chạy bộ</button><button type="button" data-search-suggestion="thoáng khí">Đồ thoáng khí</button><button type="button" data-search-suggestion="tập gym">Tập gym</button></div>
+                    <div class="catalog-toolbar">
+                        <span id="resultsCount" aria-live="polite"></span>
+                        <label>Sắp xếp
+                            <select id="sortProducts" aria-label="Sắp xếp sản phẩm">
+                                <option value="featured">Nổi bật</option><option value="newest">Mới nhất</option><option value="price-asc">Giá tăng dần</option><option value="price-desc">Giá giảm dần</option><option value="name">Tên A–Z</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="product-grid" id="productContainer"></div>
+                    <nav class="catalog-pagination" id="productPagination" aria-label="Phân trang sản phẩm" hidden></nav>
+                    <p class="no-results" id="noResults" hidden>Không tìm thấy sản phẩm phù hợp. Hãy thử thay đổi bộ lọc nhé.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <%- include('./partials/footer') %>
+
+    <%- include('./partials/chatbot') %>
+    <script src="/js/main.js"></script>
+    <script src="/js/store-data.js"></script>
+    <script src="/js/api-client.js"></script>
+    <script src="/js/storefront.js"></script>
+    <script src="/js/search-filter.js"></script>
+    <script src="/js/wishlist.js"></script>
+    <script src="/js/banner-carousel.js"></script>
+</body>
+</html>

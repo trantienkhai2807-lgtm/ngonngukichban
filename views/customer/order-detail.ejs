@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chi tiết đơn hàng — SportStore</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+    <%- include('./partials/header') %>
+    <main class="page-shell content-page">
+        <span class="eyebrow">Theo dõi đơn hàng</span><h1 class="page-title">Chi tiết đơn hàng <span id="orderNumber"></span></h1><p class="page-intro">Thông tin trạng thái và sản phẩm trong đơn hàng.</p>
+        <section class="table-card"><table class="data-table"><thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th></tr></thead><tbody id="orderDetailItems"></tbody></table></section>
+        <section class="summary-card" style="max-width:520px;margin-top:18px"><div class="summary-row"><span>Trạng thái</span><span class="status" id="orderDetailStatus">Đã tiếp nhận</span></div><div class="summary-row"><span>Người nhận</span><span id="orderDetailRecipient">—</span></div><div class="summary-row"><span>Địa chỉ giao hàng</span><span id="orderDetailAddress">—</span></div><div class="summary-row"><span>Tạm tính</span><span id="orderDetailSubtotal">0đ</span></div><div class="summary-row" id="orderDetailDiscountRow" hidden><span>Ưu đãi</span><span id="orderDetailDiscount"></span></div><div class="summary-row summary-total"><span>Tổng tiền</span><strong id="orderDetailTotal">0đ</strong></div><a class="button button-outline" href="/my-orders">Quay lại đơn hàng</a></section><section class="summary-card" id="orderPaymentQR" hidden style="max-width:520px;margin-top:18px"><h2>Thanh toán chuyển khoản</h2><p id="orderPaymentNote"></p><img id="orderPaymentQrImage" alt="Mã QR thanh toán đơn hàng" hidden style="display:block;max-width:280px;width:100%;height:auto;margin:14px auto"><p id="orderPaymentAccount"></p></section>
+    </main>
+    <%- include('./partials/footer') %><script src="/js/main.js"></script><script src="/js/api-client.js"></script><script src="/js/customer-order-detail.js"></script>
+</body>
+</html>
+
+
+

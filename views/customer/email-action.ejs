@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= mode === 'verify' ? 'Xác minh email' : 'Đặt lại mật khẩu' %> — SportStore</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-page" data-email-action="<%= mode %>">
+    <header class="navbar auth-navbar">
+        <a class="logo" href="/"><span class="logo-mark">S</span><span><span class="logo-text">SportStore</span><small>MOVE WITH PURPOSE</small></span></a>
+        <a class="auth-back-link" href="/login">← Đăng nhập</a>
+    </header>
+    <main class="auth-layout email-action-layout">
+        <section class="auth-story">
+            <span class="auth-story-mark">S</span>
+            <span class="eyebrow">Bảo vệ tài khoản</span>
+            <h1><%= mode === 'verify' ? 'Xác minh email của bạn.' : 'Tạo mật khẩu mới.' %></h1>
+            <p><%= mode === 'verify' ? 'Liên kết xác minh chỉ dùng một lần và hết hạn sau 24 giờ.' : 'Liên kết đặt lại chỉ dùng một lần và hết hạn sau 60 phút.' %></p>
+        </section>
+        <section class="auth-card">
+            <% if (mode === 'verify') { %>
+                <span class="eyebrow">Xác nhận địa chỉ</span>
+                <h2>Xác minh email</h2>
+                <p class="auth-description">Nhấn nút để hoàn tất xác minh, sau đó đăng nhập lại.</p>
+                <button class="auth-submit" id="verifyEmailButton" type="button">Xác minh email <span aria-hidden="true">→</span></button>
+                <p class="auth-message" id="verifyEmailMessage" role="status" aria-live="polite"></p>
+            <% } else { %>
+                <span class="eyebrow">Cập nhật thông tin đăng nhập</span>
+                <h2>Đặt lại mật khẩu</h2>
+                <form id="passwordResetForm" novalidate>
+                    <label for="newPassword">Mật khẩu mới</label>
+                    <input id="newPassword" name="password" type="password" autocomplete="new-password" minlength="8" required>
+                    <label for="confirmNewPassword">Nhập lại mật khẩu</label>
+                    <input id="confirmNewPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+                    <p class="auth-message" id="passwordResetMessage" role="status" aria-live="polite"></p>
+                    <button class="auth-submit" type="submit">Lưu mật khẩu mới <span aria-hidden="true">→</span></button>
+                </form>
+            <% } %>
+            <p class="auth-switch"><a href="/login">Trở về đăng nhập</a></p>
+        </section>
+    </main>
+    <script src="/js/api-client.js"></script><script src="/js/auth.js"></script>
+</body>
+</html>

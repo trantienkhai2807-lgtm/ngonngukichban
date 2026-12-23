@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đơn hàng của tôi — SportStore</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/header') %>
+    <main class="page-shell content-page">
+        <span class="eyebrow">Cập nhật hành trình đơn hàng</span>
+        <h1 class="page-title">Đơn hàng của tôi</h1>
+        <p class="page-intro">Theo dõi trạng thái các sản phẩm đang trên đường đến với bạn.</p>
+        <section class="table-card">
+            <table class="data-table">
+                <thead><tr><th>Mã đơn</th><th>Sản phẩm</th><th>Ngày đặt</th><th>Trạng thái</th></tr></thead>
+                <tbody id="myOrderRows"></tbody>
+            </table>
+        </section>
+        <section class="empty-state" id="ordersEmpty" hidden><strong>Bạn chưa có đơn hàng nào</strong><span>Đơn hàng sau khi đặt sẽ xuất hiện tại đây.</span><br><a class="button" href="/products">Khám phá sản phẩm</a></section>
+    </main>
+    <%- include('./partials/footer') %>
+    <script src="/js/main.js"></script><script src="/js/api-client.js"></script><script src="/js/customer-orders.js"></script>
+</body>
+</html>
+

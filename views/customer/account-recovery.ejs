@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Khôi phục tài khoản — SportStore</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-page">
+    <header class="navbar auth-navbar">
+        <a class="logo" href="/"><span class="logo-mark">S</span><span><span class="logo-text">SportStore</span><small>MOVE WITH PURPOSE</small></span></a>
+        <a class="auth-back-link" href="/login">← Trở về đăng nhập</a>
+    </header>
+    <main class="auth-layout">
+        <section class="auth-story">
+            <span class="auth-story-mark">S</span>
+            <span class="eyebrow">Hỗ trợ tài khoản</span>
+            <h1>Truy cập an toàn, tiếp tục hành trình.</h1>
+            <p>Nhập email đã đăng ký. SportStore sẽ gửi hướng dẫn nếu tài khoản cần đặt lại mật khẩu hoặc xác minh.</p>
+        </section>
+        <section class="auth-card">
+            <span class="eyebrow">Khôi phục quyền truy cập</span>
+            <h2>Quên mật khẩu?</h2>
+            <p class="auth-description">Liên kết đặt lại chỉ dùng một lần và hết hạn sau 60 phút.</p>
+            <form id="passwordResetRequestForm" novalidate>
+                <label for="recoveryEmail">Email tài khoản</label>
+                <input id="recoveryEmail" name="email" type="email" autocomplete="email" required placeholder="ban@email.com">
+                <p class="auth-message" id="passwordResetRequestMessage" role="status" aria-live="polite"></p>
+                <button class="auth-submit" type="submit">Gửi hướng dẫn <span aria-hidden="true">→</span></button>
+            </form>
+            <div class="auth-divider" aria-hidden="true"><span>hoặc</span></div>
+            <form id="resendVerificationForm" novalidate>
+                <label for="verificationEmail">Gửi lại xác minh email</label>
+                <input id="verificationEmail" name="email" type="email" autocomplete="email" required placeholder="ban@email.com">
+                <p class="auth-message" id="resendVerificationMessage" role="status" aria-live="polite"></p>
+                <button class="auth-secondary-submit" type="submit">Gửi lại liên kết xác minh</button>
+            </form>
+            <p class="auth-switch"><a href="/login">Quay lại đăng nhập</a></p>
+        </section>
+    </main>
+    <script src="/js/api-client.js"></script><script src="/js/auth.js"></script>
+</body>
+</html>

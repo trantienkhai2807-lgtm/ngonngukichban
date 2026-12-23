@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tra cứu sản phẩm — SportStore</title><link rel="stylesheet" href="/css/admin.css"></head>
+<body><div class="dashboard-layout"><%- include('../customer/partials/admin-sidebar', { role: 'staff', active: 'lookup' }) %><main class="content">
+    <div class="page-heading"><div><h1>Tra cứu &amp; tư vấn nhanh</h1><p>Tìm sản phẩm và kiểm tra tồn kho để hỗ trợ khách hàng.</p></div></div>
+    <section class="panel"><div class="toolbar"><input id="lookupSearch" type="search" placeholder="Tên sản phẩm, mã, môn hoặc thương hiệu..." aria-label="Tìm sản phẩm"><span class="breadcrumb">Danh mục sản phẩm &amp; thông số</span></div><div class="table-wrap lookup-table-wrap"><table class="data-table"><thead><tr><th>Sản phẩm</th><th>Danh mục / Môn</th><th>Thương hiệu</th><th>Giá</th><th>Kích cỡ</th><th>Tồn kho</th><th>Tình trạng</th></tr></thead><tbody id="lookupRows"></tbody></table></div><div class="lookup-detail" id="lookupDetail">Chọn một sản phẩm để xem mô tả và thông số tư vấn.</div></section>
+</main></div><script src="/js/store-data.js"></script><script src="/js/api-client.js"></script><script src="/js/staff-orders.js"></script></body></html>
+
