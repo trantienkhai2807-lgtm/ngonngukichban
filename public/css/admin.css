@@ -367,3 +367,7 @@ kbd { padding: 2px 5px; border: 1px solid #d5ded8; border-radius: 5px; color: #4
 .mfa-code-form input { min-height: 42px; padding: 9px 11px; border: 1px solid #dce7df; border-radius: 9px; }
 .admin-security-page [hidden] { display: none !important; }
 .auth-card #loginMfaField { margin-top: 10px; }
+.payment-reconciliation[hidden] { display: none !important; }
+.payment-reconcile-check { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.payment-reconcile-check input { width: 16px; height: 16px; accent-color: #126c4d; }
+.payment-reconciliation button:disabled { opacity: .55; cursor: not-allowed; }

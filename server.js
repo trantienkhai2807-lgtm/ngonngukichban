@@ -81,6 +81,9 @@ app.get('/my-orders', (req, res) => res.render('customer/orders'));
 app.get('/order-detail', (req, res) => res.render('customer/order-detail'));
 app.get('/returns', (req, res) => res.render('customer/returns'));
 app.get('/checkout', (req, res) => res.render('customer/checkout'));
+app.get('/order-success', (req, res) => res.render('customer/payment', { step: 'cod' }));
+app.get('/payment', (req, res) => res.render('customer/payment', { step: 'payment' }));
+app.get('/payment-result', (req, res) => res.render('customer/payment', { step: 'result' }));
 app.get('/wishlist', (req, res) => res.render('customer/wishlist'));
 app.get('/profile', (req, res) => res.render('customer/profile'));
 app.get('/login', (req, res) => res.render('customer/login'));
@@ -94,7 +97,7 @@ app.get('/terms', (req, res) => res.render('customer/info-page', {
     sections: [
         { title: 'Đặt hàng và xác nhận', paragraphs: ['Đơn hàng được ghi nhận sau khi khách gửi thông tin đặt hàng. SportStore sẽ kiểm tra tình trạng sản phẩm, thông tin liên hệ và xác nhận đơn trước khi giao.', 'Giá trị đơn hiển thị là tiền hàng và ưu đãi tại thời điểm đặt. Mọi khoản phí phát sinh (nếu có) cần được thông báo và khách đồng ý trước khi giao.'] },
         { title: 'Giá và khuyến mãi', paragraphs: ['Giá hiển thị bằng đồng Việt Nam. Chương trình khuyến mãi áp dụng theo điều kiện, thời hạn và nhóm sản phẩm được ghi trên trang.', 'Nếu phát hiện lỗi giá hoặc dữ liệu chương trình, SportStore sẽ liên hệ khách để thống nhất cách xử lý trước khi tiếp tục đơn.'] },
-        { title: 'Thanh toán', paragraphs: ['Hiện website hỗ trợ thanh toán khi nhận hàng và chuyển khoản VietQR. Với chuyển khoản, nhân viên đối soát giao dịch trước khi xác nhận đã thanh toán; mã QR không đồng nghĩa với xác nhận tiền đã vào tài khoản.'] },
+        { title: 'Thanh toán', paragraphs: ['Bạn có thể thanh toán khi nhận hàng hoặc chuyển khoản bằng VietQR. Hãy giữ nguyên số tiền và nội dung chuyển khoản để cửa hàng xác định đúng đơn. SportStore xác nhận thanh toán khi nhận đủ tiền. Nếu trạng thái chưa cập nhật, vui lòng liên hệ cửa hàng trước khi chuyển lại.'] },
         { title: 'Liên hệ và cập nhật', paragraphs: ['Nếu cần sửa hoặc hủy đơn, khách vui lòng liên hệ SportStore sớm và cung cấp mã đơn. Điều khoản này cần được chủ cửa hàng bổ sung thông tin pháp nhân và rà soát trước khi sử dụng chính thức.'] }
     ]
 }));
@@ -156,11 +159,16 @@ app.get('/admin/security', requirePortalRole(['admin']), (req, res) => res.rende
 const app = createApp();
 if (require.main === module) {
     const { closePool } = require('./backend/db');
-    const server = app.listen(PORT, () => console.log(`Server dang chay tai: http://localhost:${PORT}`));
+    let stopReconciliation;
+    const server = app.listen(PORT, () => {
+        console.log(`Server dang chay tai: http://localhost:${PORT}`);
+        stopReconciliation = require('./backend/sepay').start();
+    });
     let closing = false;
     const shutdown = () => {
         if (closing) return;
         closing = true;
+        stopReconciliation?.();
         server.close(async () => {
             try { await closePool(); }
             finally { process.exit(0); }

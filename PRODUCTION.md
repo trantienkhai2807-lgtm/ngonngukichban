@@ -8,7 +8,7 @@ SportStore giữ nguyên Node.js, Express, EJS và MySQL. Cấu hình Docker Com
 - Điền `.env.production` từ `.env.production.example`. Dùng mật khẩu riêng, dài cho MySQL app, MySQL root và `STAFF_API_KEY`; không dùng tài khoản root trong ứng dụng. Tạo `MFA_ENCRYPTION_KEY` bằng `openssl rand -base64 32`, lưu bản dự phòng riêng với backup DB và không đổi khóa khi tài khoản quản lý đã bật MFA.
 - Điền tên miền, thông tin liên hệ thật, chính sách giao hàng/đổi trả đã chốt và tài khoản nhận VietQR. Các trang chính sách hiện là bản khởi đầu, cần rà soát theo hoạt động thực tế của cửa hàng.
 - Ảnh sản phẩm hiện còn phụ thuộc URL bên ngoài. Chỉ mở bán sau khi xác minh quyền sử dụng và kiểm tra ảnh; ảnh dự phòng SVG không thay thế ảnh sản phẩm thật.
-- Thanh toán vẫn là COD/VietQR đối soát thủ công. Website chưa nhận xác nhận giao dịch tự động. Giao hàng và phí vận chuyển cũng đang được cửa hàng xác nhận thủ công.
+- COD và vận chuyển được xử lý thủ công. Để đối soát VietQR tự động, chạy migration 004 và cấu hình SePay theo [hướng dẫn thanh toán](README.md#bật-xác-nhận-vietqr-tự-động-trên-localhost). Khi chưa cấu hình token, nhân viên đối soát thủ công.
 
 ## Khởi chạy trên máy chủ mới
 
@@ -87,5 +87,5 @@ Lệnh để lại database kiểm thử sau khi xác minh; chỉ xóa nó sau k
 - Điền thông tin tên miền, SMTP, liên hệ cửa hàng, chính sách đã chốt, tài khoản VietQR và ảnh có quyền sử dụng.
 - API kiểm tra Origin và Fetch Metadata cho yêu cầu ghi; production yêu cầu `PUBLIC_ORIGIN` HTTPS và cookie phiên có cờ Secure. MFA TOTP có tại `/admin/security`; mỗi mã xác thực và mã khôi phục chỉ dùng một lần. Lưu khóa mã hóa MFA riêng và cất 10 mã khôi phục khi bật MFA.
 - Hạn chế đăng nhập hiện nằm trong bộ nhớ tiến trình; khi chạy nhiều bản sao ứng dụng cần chuyển giới hạn sang kho dùng chung.
-- Thanh toán tự động và hãng giao hàng chưa tích hợp theo lựa chọn hiện tại; COD/VietQR và vận chuyển thủ công vẫn cần nhân viên đối soát/xác nhận.
+- Trước khi bật VietQR tự động, kiểm tra tài khoản nhận tiền và quyền truy cập SePay. Kiểm thử giao dịch khớp, lệch số tiền và gửi trùng. Hãng vận chuyển chưa được tích hợp.
 - Trước khi công khai, kiểm thử trên staging bằng tài khoản và đơn giả, thử thanh toán/hoàn đơn, rà soát log, tốc độ, mobile, backup/restore và quyền truy cập DB.

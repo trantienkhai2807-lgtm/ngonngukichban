@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <% const isCod = step === 'cod'; %>
+    <title><%= isCod ? 'Xác nhận đơn hàng' : 'Thanh toán VietQR' %> — SportStore</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/header') %>
+    <main class="page-shell content-page payment-flow" data-payment-step="<%= step %>">
+        <section class="payment-flow-card" aria-labelledby="paymentTitle">
+            <% if (isCod) { %>
+                <div class="order-success-mark" id="orderSuccessMark" aria-hidden="true" hidden>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                </div>
+            <% } else { %>
+                <span class="eyebrow">SportStore · VietQR</span>
+            <% } %>
+            <h1 id="paymentTitle" class="page-title" aria-live="polite"><%= isCod ? 'Xác nhận đơn hàng' : step === 'payment' ? 'Thanh toán bằng VietQR' : 'Kết quả thanh toán' %></h1>
+            <p id="paymentDescription" class="page-intro" role="status">Đang tải thông tin đơn hàng…</p>
+            <p id="paymentError" class="auth-message" role="alert" hidden></p>
+            <div id="paymentContent" hidden>
+                <div class="payment-summary">
+                    <div><span>Mã đơn hàng</span><strong id="paymentOrderId"></strong></div>
+                    <div><span><%= isCod ? 'Tổng đơn hàng' : 'Tổng thanh toán' %></span><strong id="paymentTotal"></strong></div>
+                    <div><span><%= isCod ? 'Trạng thái đơn hàng' : 'Trạng thái' %></span><strong id="paymentStatus" class="status" role="status"></strong></div>
+                </div>
+                <% if (step === 'payment') { %>
+                    <div class="payment-qr-box">
+                        <img id="paymentQrImage" alt="Mã VietQR của đơn hàng" hidden>
+                        <div class="payment-instructions">
+                            <p>Tài khoản nhận tiền</p>
+                            <strong id="paymentAccount"></strong>
+                            <p>Nội dung chuyển khoản</p>
+                            <strong id="paymentTransferMemo"></strong>
+                        </div>
+                    </div>
+                <% } %>
+                <% if (!isCod) { %><p class="payment-help" id="paymentHelp" role="status" hidden></p><% } %>
+                <div class="payment-flow-actions">
+                    <% if (step === 'payment') { %>
+                        <button type="button" class="button" id="paymentNotify" hidden>Tôi đã chuyển khoản</button>
+                    <% } else { %>
+                        <a class="button" href="/products">Tiếp tục mua sắm</a>
+                        <a class="button button-outline" id="paymentOrderLink" href="/my-orders" hidden>Xem chi tiết đơn hàng</a>
+                    <% } %>
+                    <% if (!isCod) { %><button type="button" class="button button-outline" id="paymentRefresh" hidden>Kiểm tra trạng thái</button><% } %>
+                </div>
+                <% if (!isCod) { %><p class="payment-help" id="paymentRefreshMessage" role="status" hidden></p><% } %>
+            </div>
+            <a class="detail-link" href="/contact" id="paymentSupportLink" hidden>Liên hệ SportStore</a>
+        </section>
+        <% if (step !== 'payment') { %>
+            <section class="related-section payment-related" id="paymentRelated" hidden aria-labelledby="paymentRelatedTitle">
+                <div class="section-heading">
+                    <div><span class="eyebrow">Dành cho bạn</span><h2 id="paymentRelatedTitle"><%= isCod ? 'Sản phẩm gợi ý' : 'Sản phẩm liên quan' %></h2></div>
+                    <a href="/products">Xem tất cả →</a>
+                </div>
+                <div class="product-grid" id="paymentRelatedProducts"></div>
+                <p id="paymentRelatedEmpty" hidden>Hiện chưa có sản phẩm liên quan còn hàng. Bạn có thể khám phá thêm tại trang sản phẩm.</p>
+            </section>
+        <% } %>
+    </main>
+    <%- include('./partials/footer') %>
+    <script src="/js/main.js"></script>
+    <script src="/js/store-data.js"></script>
+    <script src="/js/api-client.js"></script>
+    <script src="/js/storefront.js"></script>
+    <script src="/js/payment.js"></script>
+</body>
+</html>

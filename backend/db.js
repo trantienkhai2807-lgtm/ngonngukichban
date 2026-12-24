@@ -59,9 +59,11 @@ async function checkConnection() {
 
 async function checkSchema() {
     await checkConnection();
-    const [rows] = await query('SELECT version FROM schema_migrations WHERE version IN (?,?,?)', ['001-initial-schema', '002-account-email-security', '003-admin-totp-mfa']);
+    const required = ['001-initial-schema', '002-account-email-security', '003-admin-totp-mfa'];
+    if (process.env.SEPAY_API_TOKEN?.trim()) required.push('004-vietqr-reconciliation');
+    const [rows] = await query('SELECT version FROM schema_migrations');
     const applied = new Set(rows.map(row => row.version));
-    if (!applied.has('001-initial-schema') || !applied.has('002-account-email-security') || !applied.has('003-admin-totp-mfa')) {
+    if (!required.every(version => applied.has(version))) {
         const error = new Error('MySQL schema SportStore chưa được cập nhật. Hãy chạy npm run db:migrate.');
         error.code = 'DB_SCHEMA_MISSING';
         throw error;

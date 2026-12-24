@@ -12,7 +12,7 @@ async function main() {
         const initialStatements = fs.readFileSync(initialPath, 'utf8').split(';').map(statement => statement.trim()).filter(Boolean);
         await pool.query(initialStatements[0]);
 
-        const migrationFiles = ['001-initial-schema.sql', '002-account-email-security.sql', '003-admin-totp-mfa.sql'];
+        const migrationFiles = ['001-initial-schema.sql', '002-account-email-security.sql', '003-admin-totp-mfa.sql', '004-vietqr-reconciliation.sql'];
         let applied = 0;
         for (const file of migrationFiles) {
             const version = file.replace(/\.sql$/i, '');
@@ -57,6 +57,18 @@ async function main() {
                 const existingColumns = new Set(columns.map(column => column.Field));
                 for (const [name, definition] of columnDefinitions) {
                     if (!existingColumns.has(name)) await pool.query(`ALTER TABLE users ADD COLUMN ${name} ${definition}`);
+                }
+            } else if (version === '004-vietqr-reconciliation') {
+                const [columns] = await pool.query('SHOW COLUMNS FROM payments');
+                if (!columns.some(column => column.Field === 'sepay_transaction_id')) {
+                    await pool.query(statements[0]);
+                }
+                const [fields] = await pool.query('SHOW COLUMNS FROM payments');
+                const [indexes] = await pool.query('SHOW INDEX FROM payments');
+                const transactionIndex = indexes.filter(index => index.Key_name === 'uq_payments_sepay_transaction');
+                if (!fields.some(field => field.Field === 'sepay_paid_at') || transactionIndex.length !== 1
+                    || transactionIndex[0].Column_name !== 'sepay_transaction_id' || Number(transactionIndex[0].Non_unique) !== 0) {
+                    throw new Error('Cấu trúc đối soát VietQR chưa đầy đủ.');
                 }
             }
             await pool.execute('INSERT INTO schema_migrations (version) VALUES (?)', [version]);

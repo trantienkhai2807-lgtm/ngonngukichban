@@ -87,7 +87,7 @@ test('customer migration, role guards, catalog writes, checkout and returns', as
     assert.match(productHtml, /id="mobileFilterToggle"/);
     assert.match(productHtml, /id="productFilters"/);
     assert.match(productHtml, /id="productPagination"/);
-    for (const route of ['/cart', '/checkout', '/my-orders', '/order-detail', '/returns', '/wishlist', '/profile', '/login', '/register', '/account-recovery', '/verify-email', '/password-reset', '/terms', '/privacy', '/shipping-returns', '/contact']) {
+    for (const route of ['/cart', '/checkout', '/order-success', '/my-orders', '/order-detail', '/returns', '/wishlist', '/profile', '/login', '/register', '/account-recovery', '/verify-email', '/password-reset', '/terms', '/privacy', '/shipping-returns', '/contact']) {
         const page = await send(route);
         assert.equal(page.status, 200, `${route} should render successfully`);
     }
@@ -307,6 +307,14 @@ test('customer migration, role guards, catalog writes, checkout and returns', as
     assert.equal(order.items[0].color, 'Xanh navy');
     assert.equal('idempotencyKey' in order, false);
     assert.equal('requestHash' in order, false);
+    const receiptPath = '/api/orders/' + encodeURIComponent(order.id) + '/confirmation';
+    const receiptResponse = await send(receiptPath, { headers: { cookie: customerLogin.cookie } });
+    assert.equal(receiptResponse.status, 200);
+    assert.deepEqual((await receiptResponse.json()).order, {
+        id: order.id, total: order.total, status: order.status, canViewDetails: true
+    });
+    assert.equal((await send(receiptPath)).status, 404);
+    assert.equal((await send(receiptPath, { headers: { cookie: adminCookie } })).status, 404);
 
     const replayResponse = await send('/api/orders', {
         method: 'POST', headers: { cookie: customerLogin.cookie, 'content-type': 'application/json' },

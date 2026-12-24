@@ -9,6 +9,7 @@ async function loadStaffOrderDetail() {
     try {
         const response = await SportApi.getStaffOrder(orderId);
         const order = response.order;
+        renderPaymentReconciliation(order);
         document.getElementById('staffOrderNumber').textContent = `#${order.id}`;
         document.getElementById('staffOrderPlaced').textContent = displayStaffDate(order.createdAt);
         document.getElementById('staffOrderConfirmed').textContent = order.confirmedAt ? `${displayStaffDate(order.confirmedAt)}${order.confirmedBy ? ` · ${order.confirmedBy}` : ''}` : 'Chưa xác nhận';

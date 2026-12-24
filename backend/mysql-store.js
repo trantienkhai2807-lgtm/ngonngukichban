@@ -48,7 +48,7 @@ async function loadState(connection) {
     const orderRows = await rows(connection, 'SELECT * FROM orders ORDER BY created_at,id');
     const detailRows = await rows(connection, 'SELECT order_id,product_id_snapshot,product_name_snapshot,unit_price,quantity,size,color FROM order_details ORDER BY order_id,line_number');
     const historyRows = await rows(connection, 'SELECT order_id,status,changed_at,changed_by FROM order_status_history ORDER BY order_id,sequence_no');
-    const paymentRows = await rows(connection, 'SELECT order_id,method,status,qr_url,bank,account_no,account_name,note FROM payments');
+    const paymentRows = await rows(connection, 'SELECT * FROM payments');
     const returnRows = await rows(connection, 'SELECT * FROM return_requests ORDER BY created_at,id');
     const ticketRows = await rows(connection, 'SELECT id,customer_token,name,email,status,created_at,updated_at FROM support_tickets ORDER BY created_at,id');
     const messageRows = await rows(connection, 'SELECT ticket_id,role,message_text,created_at FROM support_messages ORDER BY ticket_id,sequence_no');
@@ -160,6 +160,10 @@ async function loadState(connection) {
     for (const row of paymentRows) {
         const order = orderMap.get(key(row.order_id));
         if (order) order.payment = { method: row.method, status: row.status, qrUrl: row.qr_url || '', bank: row.bank || '', accountNo: row.account_no || '', accountName: row.account_name || '', note: row.note || '' };
+        if (order && row.sepay_transaction_id) {
+            order.payment.sepayTransactionId = row.sepay_transaction_id;
+            order.payment.sepayPaidAt = iso(row.sepay_paid_at);
+        }
     }
 
     state.returns = returnRows.map(row => ({
@@ -275,6 +279,8 @@ async function syncCart(connection, state, beforeCart, cart) {
 
 function accountForOrder(state, order) {
     if (order.customerId) return accountList(state).find(user => key(user.id) === key(order.customerId));
+    // A guest receipt belongs to the checkout browser even if the email already exists.
+    if (order.customerId === '' && order.idempotencyKey) return null;
     const email = String(order.customerEmail || '').trim().toLowerCase();
     return accountList(state).find(user => String(user.email || '').trim().toLowerCase() === email);
 }
@@ -319,6 +325,14 @@ async function syncOrder(connection, state, beforeOrder, order) {
         await connection.execute(`INSERT INTO payments (order_id,method,status,qr_url,bank,account_no,account_name,note,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)
             ON DUPLICATE KEY UPDATE method=VALUES(method),status=VALUES(status),qr_url=VALUES(qr_url),bank=VALUES(bank),account_no=VALUES(account_no),account_name=VALUES(account_name),note=VALUES(note),updated_at=VALUES(updated_at)`,
         [String(order.id), payment.method || order.paymentMethod || 'COD', payment.status || '', payment.qrUrl || null, payment.bank || '', payment.accountNo || '', payment.accountName || '', payment.note || '', order.createdAt || null, order.updatedAt || null]);
+        // Assign separately so a duplicate bank transaction can never upsert a different order.
+        if (payment.sepayTransactionId && !beforeOrder?.payment?.sepayTransactionId) {
+            const [updated] = await connection.execute(
+                'UPDATE payments SET sepay_transaction_id=?,sepay_paid_at=? WHERE order_id=? AND sepay_transaction_id IS NULL',
+                [payment.sepayTransactionId, new Date(payment.sepayPaidAt), String(order.id)]
+            );
+            if (updated.affectedRows !== 1) throw new Error('Giao dịch đã được ghi nhận.');
+        }
     } else if (beforeOrder?.payment) await connection.execute('DELETE FROM payments WHERE order_id=?', [String(order.id)]);
 }
 
@@ -448,4 +462,27 @@ async function updateStore(update) {
     });
 }
 
-module.exports = { readStore, updateStore };
+async function readBankPaymentStatus(id, sessionHash) {
+    const [row] = await rows(null, `SELECT o.id,o.user_id,o.idempotency_key,o.status,p.status AS payment_status,
+        p.account_no,p.bank,u.id AS session_user
+        FROM orders o JOIN payments p ON p.order_id=o.id
+        LEFT JOIN sessions s ON s.user_id=o.user_id AND s.token_hash=? AND s.expires_at>UTC_TIMESTAMP(3)
+        LEFT JOIN users u ON u.id=s.user_id AND u.active=1 AND u.role='customer'
+        WHERE o.id=? AND o.payment_method='BANK' AND p.method='BANK'`, [sessionHash, id]);
+    if (!row) return null;
+    return {
+        user: row.session_user ? { id: row.session_user, role: 'customer' } : null,
+        order: { id: row.id, customerId: row.user_id, idempotencyKey: row.idempotency_key, status: row.status,
+            payment: { status: row.payment_status, accountNo: row.account_no, bank: row.bank } }
+    };
+}
+
+async function pendingBankOrders(bank, accountNo, waiting, review) {
+    const result = await rows(null, `SELECT o.id FROM orders o JOIN payments p ON p.order_id=o.id
+        WHERE o.payment_method='BANK' AND o.status<>'Đã hủy' AND p.method='BANK'
+        AND p.bank=? AND p.account_no=? AND p.status IN (?,?) AND p.sepay_transaction_id IS NULL`,
+    [bank, accountNo, waiting, review]);
+    return result.map(row => row.id);
+}
+
+module.exports = { readStore, updateStore, readBankPaymentStatus, pendingBankOrders };

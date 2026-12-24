@@ -113,6 +113,21 @@ function updateStore(update) {
     return result;
 }
 
-module.exports = { readStore, writeStore, updateStore };
+function readBankPaymentStatus(id, sessionHash) {
+    const state = readStore();
+    const order = state.orders.find(item => item.id === id && item.paymentMethod === 'BANK' && item.payment?.method === 'BANK');
+    if (!order) return null;
+    const session = state.sessions.find(item => item.tokenHash === sessionHash && Date.parse(item.expiresAt) > Date.now());
+    const user = session && state.customers.find(item => item.id === session.userId && item.active !== false);
+    return { order, user };
+}
+
+function pendingBankOrders(bank, accountNo, waiting, review) {
+    return readStore().orders.filter(order => order.paymentMethod === 'BANK' && order.status !== 'Đã hủy'
+        && order.payment?.method === 'BANK' && order.payment.bank === bank && order.payment.accountNo === accountNo
+        && [waiting, review].includes(order.payment.status) && !order.payment.sepayTransactionId).map(order => order.id);
+}
+
+module.exports = { readStore, writeStore, updateStore, readBankPaymentStatus, pendingBankOrders };
 
 

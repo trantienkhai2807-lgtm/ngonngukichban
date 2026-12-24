@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const express = require('express');
-const { readStore, updateStore } = require('./store');
+const { readStore, updateStore, readBankPaymentStatus } = require('./store');
+const sepay = require('./sepay');
 const { checkSchema } = require('./db');
 const mailer = require('./mailer');
 const { generateSecret, generateSync } = require('otplib');
@@ -22,6 +23,9 @@ const ORDER_TRANSITIONS = {
 };
 const COMMERCE_EVENT_TYPES = new Set(['product_view', 'cart_add', 'cart_remove', 'checkout_start']);
 const DEMO_RECOMMENDATION_PREFIX = 'DEMO-REC-';
+const { WAITING: BANK_PAYMENT_WAITING, REVIEW: BANK_PAYMENT_REVIEW, PAID: BANK_PAYMENT_PAID } = sepay;
+// Keep the original cookie name so existing guest VietQR links continue to work.
+const ORDER_RECEIPT_COOKIE = 'sportstore.bankReceipt';
 
 function isDemoRecommendationOrder(order) {
     return String(order?.id || '').startsWith(DEMO_RECOMMENDATION_PREFIX);
@@ -372,7 +376,60 @@ function createRecoveryCodes(key) {
 function publicOrder(order) {
     if (!order) return order;
     const { idempotencyKey, requestHash, ...publicFields } = order;
+    if (order.paymentMethod === 'BANK' && order.payment) {
+        const { sepayTransactionId, sepayPaidAt, ...payment } = order.payment;
+        publicFields.payment = { ...payment, ...sepay.statusFor(order), transferMemo: sepay.transferMemo(order) };
+    }
     return publicFields;
+}
+
+function setOrderReceiptCookie(res, order) {
+    if (order.customerId || !order.idempotencyKey) return;
+    const receipt = Buffer.from(JSON.stringify({ id: order.id, key: order.idempotencyKey })).toString('base64url');
+    res.cookie(ORDER_RECEIPT_COOKIE, receipt, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: `/api/orders/${encodeURIComponent(order.id)}`,
+        maxAge: 24 * 60 * 60 * 1000
+    });
+}
+
+function canAccessOrderReceipt(req, order, user = req.user) {
+    if (order.customerId) {
+        return user?.role === 'customer' && String(user.id) === String(order.customerId);
+    }
+    const prefix = ORDER_RECEIPT_COOKIE + '=';
+    const raw = (req.get('cookie') || '').split(/;\s*/).find(part => part.startsWith(prefix))?.slice(prefix.length);
+    if (!raw || raw.length > 512 || !order.idempotencyKey) return false;
+    try {
+        const receipt = JSON.parse(Buffer.from(decodeURIComponent(raw), 'base64url').toString('utf8'));
+        if (String(receipt.id) !== String(order.id) || typeof receipt.key !== 'string') return false;
+        const supplied = Buffer.from(receipt.key);
+        const expected = Buffer.from(String(order.idempotencyKey));
+        return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
+    } catch {
+        return false;
+    }
+}
+
+function relatedProductsForOrder(state, order) {
+    const purchasedIds = new Set((order.items || []).map(item => String(item.productId ?? item.id)));
+    const purchased = state.products.filter(product => purchasedIds.has(String(product.id)));
+    return state.products
+        .filter(product => product.active !== false && Number(product.stock) > 0 && !purchasedIds.has(String(product.id)))
+        .map(product => {
+            const score = Math.max(0, ...purchased.map(item => {
+                const sameSport = item.sport && product.sport && normalize(item.sport) === normalize(product.sport);
+                const sameCategory = item.category && product.category && normalize(item.category) === normalize(product.category);
+                return (sameSport ? 3 : 0) + (sameCategory ? 1 : 0);
+            }));
+            return { product, score };
+        })
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score || Number(a.product.id) - Number(b.product.id))
+        .slice(0, 4)
+        .map(({ product }) => ({ ...product, currentPrice: productPrice(product, state), reviewSummary: productReviewSummary(product.id, state.reviews) }));
 }
 
 function publicReview(review) {
@@ -565,7 +622,7 @@ function qrImageUrl(order = null) {
     const params = new URLSearchParams({ accountName });
     if (order) {
         params.set('amount', String(order.total));
-        params.set('addInfo', `SportStore ${order.id}`);
+        params.set('addInfo', sepay.transferMemo(order));
     }
     return `https://img.vietqr.io/image/${encodeURIComponent(bank)}-${encodeURIComponent(account)}-compact2.svg?${params}`;
 }
@@ -936,6 +993,20 @@ async function askConfiguredAssistant(state, query, history = [], preferences = 
 }
 
 router.use(enforceSameOrigin);
+// Polling verifies the same session or guest receipt without loading the entire catalog.
+router.get('/orders/:id/payment-status', async (req, res) => {
+    const token = readSessionToken(req);
+    const hash = token ? crypto.createHash('sha256').update(token).digest('hex') : null;
+    const result = await readBankPaymentStatus(req.params.id, hash);
+    if (!result || !canAccessOrderReceipt(req, result.order, result.user)) {
+        return fail(res, 404, 'Không tìm thấy thông tin thanh toán cho đơn hàng này.');
+    }
+    const { order } = result;
+    return res.json({ payment: {
+        orderId: order.id, orderStatus: order.status, status: order.payment.status || BANK_PAYMENT_WAITING,
+        ...sepay.statusFor(order)
+    } });
+});
 router.use(attachUser);
 
 router.post('/auth/register', rateLimit({ limit: 5, windowMs: 60 * 60 * 1000 }), async (req, res) => {
@@ -1744,6 +1815,57 @@ router.get('/payment/qr', async (req, res) => {
         }
     });
 });
+
+router.get('/orders/:id/confirmation', async (req, res) => {
+    const state = await readStore();
+    const order = state.orders.find(item => String(item.id) === req.params.id);
+    if (!order || order.paymentMethod !== 'COD' || !canAccessOrderReceipt(req, order)) {
+        return fail(res, 404, 'Không tìm thấy đơn hàng hoặc bạn không có quyền xem đơn này.');
+    }
+    return res.json({
+        order: { id: order.id, total: order.total, status: order.status, canViewDetails: Boolean(order.customerId) },
+        relatedProducts: order.status === 'Đã hủy' ? [] : relatedProductsForOrder(state, order)
+    });
+});
+
+router.get('/orders/:id/payment', async (req, res) => {
+    const state = await readStore();
+    const order = state.orders.find(item => String(item.id) === req.params.id);
+    if (!order || order.paymentMethod !== 'BANK' || !canAccessOrderReceipt(req, order)) {
+        return fail(res, 404, 'Không tìm thấy thông tin thanh toán cho đơn hàng này.');
+    }
+    const payment = order.payment || {};
+    return res.json({
+        payment: {
+            orderId: order.id, total: order.total, orderStatus: order.status,
+            status: payment.status || BANK_PAYMENT_WAITING, qrUrl: payment.qrUrl || '',
+            bank: payment.bank || '', accountNo: payment.accountNo || '', accountName: payment.accountName || '',
+            note: payment.note || '', transferMemo: sepay.transferMemo(order), ...sepay.statusFor(order)
+        },
+        relatedProducts: [BANK_PAYMENT_PAID, BANK_PAYMENT_REVIEW].includes(payment.status) && order.status !== 'Đã hủy'
+            ? relatedProductsForOrder(state, order) : []
+    });
+});
+
+router.post('/orders/:id/payment-notification', rateLimit({ limit: 20, windowMs: 60 * 1000 }), async (req, res) => {
+    const result = await updateStore(state => {
+        const order = state.orders.find(item => String(item.id) === req.params.id);
+        if (!order || order.paymentMethod !== 'BANK' || !canAccessOrderReceipt(req, order)) return null;
+        if (order.status === 'Đã hủy') return { cancelled: true };
+        if (sepay.statusFor(order).automatic) return { status: order.payment.status };
+        order.payment ||= { method: 'BANK', status: BANK_PAYMENT_WAITING };
+        if (order.payment.status !== BANK_PAYMENT_PAID && order.payment.status !== BANK_PAYMENT_REVIEW) {
+            order.payment.status = BANK_PAYMENT_REVIEW;
+            order.payment.note = 'SportStore đã nhận thông báo chuyển khoản. Nhân viên sẽ đối soát giao dịch ngân hàng.';
+            order.updatedAt = new Date().toISOString();
+        }
+        return { status: order.payment.status };
+    });
+    if (!result) return fail(res, 404, 'Không tìm thấy thông tin thanh toán cho đơn hàng này.');
+    if (result.cancelled) return fail(res, 409, 'Đơn hàng đã hủy. Vui lòng liên hệ SportStore nếu bạn đã chuyển khoản.');
+    return res.json(result);
+});
+
 router.post('/orders', rateLimit({ limit: 8, windowMs: 15 * 60 * 1000 }), async (req, res) => {
     const name = text(req.body.customer?.name || req.body.name, 120);
     const phone = text(req.body.customer?.phone || req.body.phone, 30);
@@ -1819,17 +1941,19 @@ router.post('/orders', rateLimit({ limit: 8, windowMs: 15 * 60 * 1000 }), async 
                 paymentMethod, status: 'Đã tiếp nhận',
                 items: prepared.map(({ product, quantity, price, size, color }) => ({ productId: product.id, id: product.id, name: product.name, price, quantity, size, color })),
                 subtotal, discount, voucherCode, total, stockDeducted: true,
-                idempotencyKey, requestHash,
+                idempotencyKey: idempotencyKey || (req.user?.role !== 'customer' ? crypto.randomBytes(32).toString('hex') : ''), requestHash,
                 createdAt: new Date().toISOString(),
                 statusHistory: [{ status: 'Đã tiếp nhận', at: new Date().toISOString() }],
-                payment: { method: paymentMethod, status: paymentMethod === 'BANK' ? 'Chờ chuyển khoản' : 'Thanh toán khi nhận hàng' }
+                payment: { method: paymentMethod, status: paymentMethod === 'BANK' ? BANK_PAYMENT_WAITING : 'Thanh toán khi nhận hàng' }
             };
             if (paymentMethod === 'BANK') {
                 order.payment.qrUrl = qrImageUrl(order);
                 order.payment.bank = text(process.env.VIETQR_BANK_ID, 40);
                 order.payment.accountNo = text(process.env.VIETQR_ACCOUNT_NO, 40);
                 order.payment.accountName = text(process.env.VIETQR_ACCOUNT_NAME, 100);
-                order.payment.note = order.payment.qrUrl ? 'Quét mã bằng ứng dụng ngân hàng. Đơn hàng chỉ được đánh dấu đã thanh toán sau khi nhân viên đối soát.' : 'Cấu hình VIETQR_BANK_ID, VIETQR_ACCOUNT_NO và VIETQR_ACCOUNT_NAME để tạo mã QR.';
+                order.payment.note = order.payment.qrUrl
+                    ? 'Quét mã bằng ứng dụng ngân hàng và giữ nguyên số tiền cùng nội dung chuyển khoản.'
+                    : 'Chưa tạo được mã VietQR. Vui lòng liên hệ SportStore.';
             }
             quantitiesByProduct.forEach((quantity, productId) => { productsById.get(productId).stock -= quantity; });
             if (promotion) promotion.used = Number(promotion.used || 0) + 1;
@@ -1850,6 +1974,7 @@ router.post('/orders', rateLimit({ limit: 8, windowMs: 15 * 60 * 1000 }), async 
             try { await sendOrderEmail(result.order, `SportStore đã nhận đơn ${result.order.id}`, 'Cảm ơn bạn, SportStore đã nhận được đơn hàng.'); }
             catch (error) { logEmailFailure('order_confirmation', error); }
         }
+        setOrderReceiptCookie(res, result.order);
         return res.status(result.replayed ? 200 : 201).json({ order: publicOrder(result.order), replayed: result.replayed });
     } catch (error) {
         return fail(res, 409, safeErrorMessage(error, 'Không thể tạo đơn hàng.'));
@@ -1931,6 +2056,27 @@ router.get('/staff/orders', requireStaff, async (req, res) => res.json({ orders:
 router.get('/staff/orders/:id', requireStaff, async (req, res) => {
     const order = (await readStore()).orders.find(item => item.id === req.params.id);
     return order ? res.json({ order: publicOrder(order) }) : fail(res, 404, 'Không tìm thấy đơn hàng.');
+});
+
+router.post('/staff/orders/:id/payment/confirm', requireStaff, async (req, res) => {
+    if (req.body.reconciled !== true) return fail(res, 400, 'Vui lòng xác nhận đã đối chiếu giao dịch ngân hàng.');
+    const result = await updateStore(state => {
+        const order = state.orders.find(item => String(item.id) === req.params.id);
+        if (!order) return null;
+        if (order.paymentMethod !== 'BANK' || order.status === 'Đã hủy') return { invalid: true };
+        if (sepay.statusFor(order).automatic && order.payment.status !== BANK_PAYMENT_PAID) return { automatic: true };
+        order.payment ||= { method: 'BANK', status: BANK_PAYMENT_WAITING };
+        if (order.payment.status !== BANK_PAYMENT_PAID) {
+            order.payment.status = BANK_PAYMENT_PAID;
+            order.payment.note = 'SportStore đã đối soát và xác nhận nhận được tiền chuyển khoản.';
+            order.updatedAt = new Date().toISOString();
+        }
+        return { order };
+    });
+    if (!result) return fail(res, 404, 'Không tìm thấy đơn hàng.');
+    if (result.invalid) return fail(res, 409, 'Không thể xác nhận thanh toán cho đơn này.');
+    if (result.automatic) return fail(res, 409, 'Đơn này đang được đối soát tự động qua SePay.');
+    return res.json({ order: publicOrder(result.order) });
 });
 
 router.patch('/staff/orders/:id', requireStaff, async (req, res) => {

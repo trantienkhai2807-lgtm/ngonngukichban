@@ -42,15 +42,16 @@ function renderOrderDetail(order) {
     if (order.paymentMethod === 'BANK') {
         const payment = order.payment || {};
         const panel = document.getElementById('orderPaymentQR');
-        const image = document.getElementById('orderPaymentQrImage');
+        const link = document.getElementById('orderPaymentLink');
         panel.hidden = false;
-        document.getElementById('orderPaymentNote').textContent = payment.note || 'Quét mã bằng ứng dụng ngân hàng để thanh toán.';
-        if (typeof payment.qrUrl === 'string' && (/^https:\/\//i.test(payment.qrUrl) || payment.qrUrl.startsWith('/images/'))) {
-            image.src = payment.qrUrl;
-            image.hidden = false;
-        }
-        const account = [payment.bank, payment.accountNo, payment.accountName].filter(Boolean).join(' · ');
-        document.getElementById('orderPaymentAccount').textContent = account ? `Tài khoản nhận tiền: ${account} · Nội dung: SportStore ${order.id || ''}` : '';
+        const cancelled = order.status === 'Đã hủy';
+        document.getElementById('orderPaymentNote').textContent = cancelled
+            ? 'Đơn hàng đã hủy. Nếu đã chuyển khoản, bạn vui lòng liên hệ cửa hàng.'
+            : payment.status || 'Chờ chuyển khoản';
+        if (cancelled) return;
+        const completedStep = ['Chờ đối soát', 'Đã thanh toán'].includes(payment.status);
+        link.href = `${completedStep ? '/payment-result' : '/payment'}?order=${encodeURIComponent(order.id)}`;
+        link.textContent = completedStep ? 'Xem kết quả thanh toán' : 'Mở trang thanh toán VietQR';
     }
 }
 

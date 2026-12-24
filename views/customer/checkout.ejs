@@ -14,8 +14,14 @@
                 <label for="checkoutEmail">Email nhận thông tin đơn hàng</label><input id="checkoutEmail" name="email" type="email" required autocomplete="email" placeholder="ban@email.com">
                 <label for="checkoutAddress">Địa chỉ giao hàng</label><textarea id="checkoutAddress" name="address" rows="3" required autocomplete="street-address"></textarea>
                 <label class="checkout-save-address" id="saveAddressChoice" hidden><input type="checkbox" name="saveAddress"> Lưu địa chỉ này vào tài khoản <span><input type="checkbox" name="defaultAddress" checked> Đặt làm địa chỉ mặc định</span></label>
-                <label for="checkoutPayment">Phương thức thanh toán</label><select id="checkoutPayment" name="payment"><option value="COD" selected>Thanh toán khi nhận hàng</option><option value="BANK">Chuyển khoản bằng QR VietQR</option></select><small class="checkout-payment-hint">Thanh toán khi nhận hàng không cần mã QR.</small><section class="payment-confirmation" id="checkoutQrPreview" hidden><h2>Quét mã VietQR để chuyển khoản</h2><p id="checkoutQrPreviewNote">Đang tải mã QR tài khoản…</p><img id="checkoutQrPreviewImage" alt="Mã QR tài khoản SportStore" hidden><p id="checkoutQrPreviewAccount"></p></section>
-                <p class="auth-message" id="checkoutMessage" role="status"></p><button class="button" id="placeOrderButton" type="submit">Xác nhận đặt hàng</button><section class="payment-confirmation" id="checkoutConfirmation" hidden role="status"><h2 id="checkoutConfirmationTitle">Đơn hàng đã được ghi nhận</h2><p id="checkoutConfirmationOrder"></p><p id="checkoutPaymentNote"></p><img id="checkoutPaymentQr" alt="Mã QR thanh toán đơn hàng" hidden><p id="checkoutPaymentAccount"></p><a class="button button-outline" id="checkoutOrderLink" href="/my-orders">Xem chi tiết đơn hàng</a></section>
+                <label for="checkoutPayment">Phương thức thanh toán</label>
+                <select id="checkoutPayment" name="payment" aria-describedby="checkoutPaymentHint">
+                    <option value="COD" selected>Thanh toán khi nhận hàng</option>
+                    <option value="BANK">Chuyển khoản bằng VietQR</option>
+                </select>
+                <small class="checkout-payment-hint" id="checkoutPaymentHint" aria-live="polite">Bạn sẽ thanh toán khi nhận hàng.</small>
+                <p class="auth-message" id="checkoutMessage" role="status"></p>
+                <button class="button" id="placeOrderButton" type="submit">Xác nhận đặt hàng</button>
             </form>
             <aside class="summary-card"><h2>Đơn hàng</h2><div id="checkoutItems"></div><div class="summary-row"><span>Tạm tính</span><span id="checkoutSubtotal">0đ</span></div><div class="summary-row" id="checkoutDiscount" hidden><span>Ưu đãi</span><strong></strong></div><div class="summary-row"><span>Giao hàng</span><span>Miễn phí</span></div><div class="summary-row summary-total"><span>Tổng cộng</span><span id="checkoutTotal">0đ</span></div><p class="auth-message" id="checkoutEmpty" hidden>Giỏ hàng đang trống.</p><a class="detail-link" href="/cart">← Quay lại giỏ hàng</a></aside>
         </div>

@@ -35,10 +35,21 @@ Invoke-RestMethod -Method Post -Uri 'http://localhost:3000/api/staff/users' -Hea
 ```
 
 Dùng `role = 'admin'` để tạo tài khoản quản trị. Khách hàng đăng ký qua trang web; mật khẩu được băm bằng `scrypt` trước khi lưu. Mỗi phiên đăng nhập có bearer token hết hạn sau 30 ngày.
-- **QR VietQR:** Đặt `VIETQR_BANK_ID`, `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME`. Đơn chuyển khoản sẽ nhận Quick Link SVG có số tiền và mã đơn; cấu hình thiếu thì trang đơn hàng sẽ hướng dẫn bổ sung. VietQR tạo mã chuyển khoản, chưa tự xác nhận tiền vào tài khoản; nhân viên cần đối soát trước khi xác nhận thanh toán. Cú pháp theo [tài liệu VietQR Quick Link](https://www.vietqr.io/qr-dong).
+- Mỗi đơn VietQR có [mã QR](https://www.vietqr.io/qr-dong) riêng chứa số tiền và mã đơn. Nếu để trống `SEPAY_API_TOKEN`, cửa hàng đối soát thủ công như trước. Xem cách bật tự động bên dưới.
 - **Chatbot và gợi ý AI:** Đặt `AI_CHAT_COMPLETIONS_URL`, `AI_API_KEY`, `AI_MODEL` cho một dịch vụ tương thích Chat Completions. Chatbot gửi câu hỏi, tối đa 10 tin nhắn hội thoại gần nhất, danh sách sản phẩm phù hợp và khuyến mãi đang chạy; không gửi thông tin tài khoản hay đơn hàng. Backend giữ API key, không đưa key ra trình duyệt. Khi thiếu cấu hình hoặc dịch vụ lỗi, chatbot và gợi ý sản phẩm dùng phương án dự phòng cục bộ.
 
 Các biến mẫu nằm trong `.env.example`. Server tự đọc file `.env` khi khởi động; biến đã có sẵn trong môi trường chạy Node sẽ được ưu tiên.
+
+## Bật xác nhận VietQR tự động trên localhost
+
+1. Liên kết tài khoản nhận tiền với SePay. Trong `.env`, đặt `VIETQR_BANK_ID` là mã BIN ngân hàng, `VIETQR_ACCOUNT_NO` là số tài khoản và `VIETQR_ACCOUNT_NAME` là tên chủ tài khoản. Tài khoản phải đang kết nối và nhận được giao dịch chuyển trực tiếp.
+2. Tạo token trên trang [API Access của SePay](https://my.sepay.vn/companyapi) theo [hướng dẫn API v2](https://developer.sepay.vn/vi/sepay-api/v2/bat-dau-nhanh). Dán riêng giá trị vào dòng `SEPAY_API_TOKEN=` trong `.env`. Giữ khóa trên máy chủ. Nếu có nhiều kết nối trùng ngân hàng và số tài khoản, đặt thêm `SEPAY_BANK_ACCOUNT_ID` theo UUID tài khoản SePay.
+3. Chạy `npm run db:migrate` để bổ sung mã giao dịch duy nhất và thời điểm nhận tiền vào bảng `payments`, sau đó khởi động lại bằng `npm start`. Không cần mở cổng Internet. Giữ máy chủ chạy và có kết nối mạng.
+4. Đặt đơn VietQR, quét mã của đơn và giữ nguyên số tiền cùng nội dung. Khi có đơn đang chờ, máy chủ kiểm tra [giao dịch tiền vào](https://developer.sepay.vn/vi/sepay-api/v2/giao-dich/danh-sach) khoảng 5 giây một lần. Khi giao dịch khớp, trang QR tự chuyển sang kết quả và hiển thị tối đa 4 sản phẩm liên quan. Trạng thái giao hàng được xử lý riêng.
+
+Nếu giao dịch chậm, đừng chuyển lại. Kiểm tra kết nối ngân hàng, số tiền và mã đơn. Khoản chuyển sai nội dung, thiếu hoặc thừa tiền, giao dịch trước lúc tạo đơn và đơn đã hủy đều cần được kiểm tra riêng. Nếu mất kết nối, máy chủ tự thử lại và rà soát các đơn còn chờ sau khi khởi động lại.
+
+Chạy `npm test` để kiểm thử bằng dữ liệu mô phỏng. Bộ kiểm thử không cần khóa SePay hay giao dịch thật.
 
 ## API chính
 
@@ -58,6 +69,9 @@ Các biến mẫu nằm trong `.env.example`. Server tự đọc file `.env` khi
 | `POST` | `/api/recommendations` | Gợi ý theo môn, danh mục, mục tiêu và ngân sách |
 | `POST` | `/api/assistant` | Trả lời câu hỏi sản phẩm và cửa hàng |
 | `POST` | `/api/orders` | Kiểm tra giá/tồn kho/mã giảm giá rồi tạo đơn |
+| `GET` | `/api/orders/:id/confirmation` | Xem xác nhận đặt hàng COD và tối đa 4 sản phẩm gợi ý trên trang `/order-success?order=...` của người đặt |
+| `GET` | `/api/orders/:id/payment` | Lấy thông tin VietQR và gợi ý theo đơn hàng |
+| `GET` | `/api/orders/:id/payment-status` | Kiểm tra trạng thái dành cho chủ đơn |
 | `POST` | `/api/support/tickets` | Tạo cuộc trò chuyện với nhân viên |
 | `GET` | `/api/support/tickets/:id` | Đọc cuộc trò chuyện bằng token riêng của khách |
 | `POST` | `/api/support/tickets/:id/messages` | Gửi tin nhắn khách hoặc nhân viên |

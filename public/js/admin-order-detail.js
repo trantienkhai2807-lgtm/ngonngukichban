@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     try {
         const { order } = await SportApi.getStaffOrder(requestedId);
+        renderPaymentReconciliation(order);
         heading.textContent = `Mã đơn ${order.id}`;
         document.getElementById('orderDetailStatus').textContent = order.status || 'Chưa cập nhật';
         document.getElementById('orderDetailTotal').textContent = SportStore.currency(order.total);

@@ -2,6 +2,14 @@ function formatCurrency(value) {
     return `${Number(value).toLocaleString('vi-VN')}đ`;
 }
 
+function createCheckoutRequestKey() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    if (window.crypto?.getRandomValues) {
+        return Array.from(window.crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+    throw new Error('Trình duyệt chưa hỗ trợ tạo mã yêu cầu thanh toán an toàn.');
+}
+
 function currentCartItemPrice(item) {
     const product = SportStore.getProduct(item.productId ?? item.id);
     return product ? SportStore.getDiscountedPrice(product, Number(item.quantity) || 1) : Number(item.price || 0);
@@ -225,56 +233,15 @@ function renderCheckout() {
     }
 }
 
-async function loadPaymentQrPreview() {
-    const preview = document.getElementById('checkoutQrPreview');
+function updateCheckoutPaymentHint() {
+    const hint = document.getElementById('checkoutPaymentHint');
     const method = document.getElementById('checkoutPayment');
-    if (!preview || !method) return;
-    preview.hidden = method.value !== 'BANK';
-    if (preview.hidden || !window.SportApi) return;
-    const note = document.getElementById('checkoutQrPreviewNote');
-    const image = document.getElementById('checkoutQrPreviewImage');
-    try {
-        const response = await SportApi.request('/payment/qr');
-        const payment = response.payment || {};
-        note.textContent = payment.note || 'Quét mã bằng ứng dụng ngân hàng.';
-        image.hidden = !payment.qrUrl;
-        if (payment.qrUrl) image.src = payment.qrUrl;
-        const account = [payment.bank, payment.accountNo, payment.accountName].filter(Boolean).join(' · ');
-        document.getElementById('checkoutQrPreviewAccount').textContent = account ? `Tài khoản nhận tiền: ${account}` : '';
-    } catch (error) {
-        image.hidden = true;
-        note.textContent = error.message || 'Không tải được mã QR. Hãy kiểm tra cấu hình VietQR.';
-    }
+    if (!hint || !method) return;
+    hint.textContent = method.value === 'BANK'
+        ? 'Sau khi bạn xác nhận đặt hàng, SportStore sẽ hiển thị mã VietQR có sẵn số tiền và nội dung chuyển khoản của đơn này.'
+        : 'Bạn sẽ thanh toán khi nhận hàng.';
 }
-function showCheckoutConfirmation(order) {
-    const panel = document.getElementById('checkoutConfirmation');
-    document.getElementById('checkoutQrPreview').hidden = true;
-    const payment = order.payment || {};
-    const isBank = order.paymentMethod === 'BANK';
-    document.getElementById('checkoutConfirmationTitle').textContent = isBank ? 'Đơn hàng đã được tạo — quét QR để thanh toán' : 'Đặt hàng thành công';
-    document.getElementById('checkoutConfirmationOrder').textContent = `Mã đơn ${order.id} · Tổng thanh toán ${formatCurrency(order.total)}`;
-    document.getElementById('checkoutPaymentNote').textContent = isBank
-        ? payment.note || 'Quét mã bằng ứng dụng ngân hàng. Nhân viên sẽ đối soát giao dịch.'
-        : 'Đơn hàng sẽ được thanh toán khi nhận hàng.';
-    const qr = document.getElementById('checkoutPaymentQr');
-    const showQr = isBank && Boolean(payment.qrUrl);
-    qr.hidden = !showQr;
-    if (showQr) {
-        qr.onerror = () => {
-            qr.hidden = true;
-            document.getElementById('checkoutPaymentNote').textContent = 'Không tải được ảnh QR. Bạn vẫn có thể chuyển khoản theo thông tin tài khoản bên dưới.';
-        };
-        qr.src = payment.qrUrl;
-    } else {
-        qr.removeAttribute('src');
-        qr.onerror = null;
-    }
-    const account = isBank ? [payment.bank, payment.accountNo, payment.accountName].filter(Boolean).join(' · ') : '';
-    document.getElementById('checkoutPaymentAccount').textContent = account ? `Tài khoản nhận tiền: ${account} · Nội dung: SportStore ${order.id}` : '';
-    document.getElementById('checkoutOrderLink').href = `/order-detail?id=${encodeURIComponent(order.id)}`;
-    panel.hidden = false;
-    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
+
 document.addEventListener('DOMContentLoaded', async () => {
     const checkoutPage = Boolean(document.getElementById('checkoutForm'));
     if (checkoutPage) {
@@ -287,8 +254,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderCart();
     renderCheckout();
     loadCheckoutAddresses();
-    loadPaymentQrPreview();
-    document.getElementById('checkoutPayment')?.addEventListener('change', loadPaymentQrPreview);
+    updateCheckoutPaymentHint();
+    document.getElementById('checkoutPayment')?.addEventListener('change', updateCheckoutPaymentHint);
     document.getElementById('applyVoucher')?.addEventListener('click', () => {
         const field = document.getElementById('voucherCode');
         const message = document.getElementById('voucherMessage');
@@ -349,7 +316,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 items: cart.map(item => ({ productId: item.productId ?? item.id, quantity: item.quantity, size: item.size || '', color: item.color || '' }))
             };
             try { checkoutRequestKey = sessionStorage.getItem('sportstoreCheckoutKey') || ''; } catch (_) { checkoutRequestKey = window.__sportstoreCheckoutKey || ''; }
-            if (!checkoutRequestKey) checkoutRequestKey = window.crypto?.randomUUID?.() || `checkout-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            if (!checkoutRequestKey) checkoutRequestKey = createCheckoutRequestKey();
             window.__sportstoreCheckoutKey = checkoutRequestKey;
             try { sessionStorage.setItem('sportstoreCheckoutKey', checkoutRequestKey); } catch (_) { /* keep the retry key in memory */ }
             const response = await SportApi.createOrder({ ...orderRequest, idempotencyKey: checkoutRequestKey });
@@ -358,10 +325,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             localStorage.removeItem('sportstoreVoucher');
             try { sessionStorage.removeItem('sportstoreCheckoutKey'); } catch (_) { /* checkout already completed */ }
             window.__sportstoreCheckoutKey = '';
-            document.getElementById('checkoutMessage').textContent = `Đã tạo đơn hàng ${order.id}. Thông tin giao hàng được giữ nguyên.`;
-            submitButton.textContent = 'Đơn hàng đã được tạo';
-            showCheckoutConfirmation(order);
-            await SportApi.refreshCatalog();
+            const destination = order.paymentMethod === 'BANK' ? '/payment' : '/order-success';
+            location.replace(`${destination}?order=${encodeURIComponent(order.id)}`);
         } catch (error) {
             if (String(error.message || '').includes('Mã yêu cầu này đã được dùng')) {
                 try { sessionStorage.removeItem('sportstoreCheckoutKey'); } catch (_) { /* allow a fresh retry */ }
